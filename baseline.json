@@ -1,0 +1,3325 @@
+{
+  "host": {
+    "os": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "arch": "arm64",
+    "mode": "release",
+    "runs": 3
+  },
+  "comparisons": [
+    {
+      "category": "math",
+      "name": "AddBench",
+      "ops": 1000000,
+      "work": "1M i64 + f64 scalar additions",
+      "vex": {
+        "category": "math",
+        "name": "AddBench",
+        "path": "vex/math/AddBench.vex",
+        "c23": "c23/math/add_bench.c",
+        "rust": "rust/math/add_bench.rs",
+        "ops": 1000000,
+        "work": "1M i64 + f64 scalar additions",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 381.01,
+        "kernel_ms": 1.546,
+        "ns_per_op": 1.55,
+        "wall_ms": 10.38,
+        "checksum": "511587112"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 370.54,
+        "kernel_ms": 1.421,
+        "ns_per_op": 1.42,
+        "wall_ms": 13.06,
+        "checksum": "511587112"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 1045.7,
+        "kernel_ms": 1.417,
+        "ns_per_op": 1.42,
+        "wall_ms": 11.98,
+        "checksum": "511587112"
+      },
+      "parity": true
+    },
+    {
+      "category": "math",
+      "name": "StatsBench",
+      "ops": 1000000,
+      "work": "1M Welford mean/variance/min/max samples",
+      "vex": {
+        "category": "math",
+        "name": "StatsBench",
+        "path": "vex/math/StatsBench.vex",
+        "c23": "c23/math/stats_bench.c",
+        "rust": "rust/math/stats_bench.rs",
+        "ops": 1000000,
+        "work": "1M Welford mean/variance/min/max samples",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 190.4,
+        "kernel_ms": 8.676,
+        "ns_per_op": 8.68,
+        "wall_ms": 17.49,
+        "checksum": "584493"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 366.08,
+        "kernel_ms": 9.117,
+        "ns_per_op": 9.12,
+        "wall_ms": 18.0,
+        "checksum": "584493"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 1046.79,
+        "kernel_ms": 8.56,
+        "ns_per_op": 8.56,
+        "wall_ms": 19.57,
+        "checksum": "584493"
+      },
+      "parity": true
+    },
+    {
+      "category": "math",
+      "name": "MatrixBench",
+      "ops": 1000000,
+      "work": "1M 4x4 mat4*vec4 transforms (f32)",
+      "vex": {
+        "category": "math",
+        "name": "MatrixBench",
+        "path": "vex/math/MatrixBench.vex",
+        "c23": "c23/math/matrix_bench.c",
+        "rust": "rust/math/matrix_bench.rs",
+        "ops": 1000000,
+        "work": "1M 4x4 mat4*vec4 transforms (f32)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 185.88,
+        "kernel_ms": 4.198,
+        "ns_per_op": 4.2,
+        "wall_ms": 14.34,
+        "checksum": "54194520"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 200.69,
+        "kernel_ms": 4.716,
+        "ns_per_op": 4.72,
+        "wall_ms": 15.3,
+        "checksum": "54194520"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 677.09,
+        "kernel_ms": 3.376,
+        "ns_per_op": 3.38,
+        "wall_ms": 12.64,
+        "checksum": "54194520"
+      },
+      "parity": true
+    },
+    {
+      "category": "math",
+      "name": "SinCosBench",
+      "ops": 1000000,
+      "work": "1M sin(x) + cos(x) pairs (f64)",
+      "vex": {
+        "category": "math",
+        "name": "SinCosBench",
+        "path": "vex/math/SinCosBench.vex",
+        "c23": "c23/math/sincos_bench.c",
+        "rust": "rust/math/sincos_bench.rs",
+        "ops": 1000000,
+        "work": "1M sin(x) + cos(x) pairs (f64)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 183.55,
+        "kernel_ms": 13.423,
+        "ns_per_op": 13.42,
+        "wall_ms": 20.68,
+        "checksum": "742059"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 89.87,
+        "kernel_ms": 7.59,
+        "ns_per_op": 7.59,
+        "wall_ms": 16.23,
+        "checksum": "742059"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 390.14,
+        "kernel_ms": 6.387,
+        "ns_per_op": 6.39,
+        "wall_ms": 14.63,
+        "checksum": "742059"
+      },
+      "parity": true
+    },
+    {
+      "category": "math",
+      "name": "SqrtBench",
+      "ops": 1000000,
+      "work": "1M sqrt(x) calls (f64)",
+      "vex": {
+        "category": "math",
+        "name": "SqrtBench",
+        "path": "vex/math/SqrtBench.vex",
+        "c23": "c23/math/sqrt_bench.c",
+        "rust": "rust/math/sqrt_bench.rs",
+        "ops": 1000000,
+        "work": "1M sqrt(x) calls (f64)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 170.35,
+        "kernel_ms": 5.988,
+        "ns_per_op": 5.99,
+        "wall_ms": 14.71,
+        "checksum": "2135965343"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 131.16,
+        "kernel_ms": 1.432,
+        "ns_per_op": 1.43,
+        "wall_ms": 11.21,
+        "checksum": "2135965343"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 217.76,
+        "kernel_ms": 1.47,
+        "ns_per_op": 1.47,
+        "wall_ms": 11.92,
+        "checksum": "2135965343"
+      },
+      "parity": true
+    },
+    {
+      "category": "math",
+      "name": "ExpLogBench",
+      "ops": 1000000,
+      "work": "1M exp(x) + log(1+x) pairs (f64)",
+      "vex": {
+        "category": "math",
+        "name": "ExpLogBench",
+        "path": "vex/math/ExpLogBench.vex",
+        "c23": "c23/math/explog_bench.c",
+        "rust": "rust/math/explog_bench.rs",
+        "ops": 1000000,
+        "work": "1M exp(x) + log(1+x) pairs (f64)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 168.71,
+        "kernel_ms": 12.911,
+        "ns_per_op": 12.91,
+        "wall_ms": 20.89,
+        "checksum": "383931710"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 118.98,
+        "kernel_ms": 6.21,
+        "ns_per_op": 6.21,
+        "wall_ms": 11.08,
+        "checksum": "383931710"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 223.22,
+        "kernel_ms": 7.577,
+        "ns_per_op": 7.58,
+        "wall_ms": 13.68,
+        "checksum": "383931710"
+      },
+      "parity": true
+    },
+    {
+      "category": "math",
+      "name": "PowBench",
+      "ops": 1000000,
+      "work": "1M pow(base, exp) calls (f64)",
+      "vex": {
+        "category": "math",
+        "name": "PowBench",
+        "path": "vex/math/PowBench.vex",
+        "c23": "c23/math/pow_bench.c",
+        "rust": "rust/math/pow_bench.rs",
+        "ops": 1000000,
+        "work": "1M pow(base, exp) calls (f64)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 168.03,
+        "kernel_ms": 13.649,
+        "ns_per_op": 13.65,
+        "wall_ms": 18.9,
+        "checksum": "413665125"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 154.33,
+        "kernel_ms": 9.576,
+        "ns_per_op": 9.58,
+        "wall_ms": 14.38,
+        "checksum": "413665125"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 226.42,
+        "kernel_ms": 8.568,
+        "ns_per_op": 8.57,
+        "wall_ms": 12.82,
+        "checksum": "413665125"
+      },
+      "parity": true
+    },
+    {
+      "category": "math",
+      "name": "Atan2Bench",
+      "ops": 1000000,
+      "work": "1M atan2(y, x) calls (f64)",
+      "vex": {
+        "category": "math",
+        "name": "Atan2Bench",
+        "path": "vex/math/Atan2Bench.vex",
+        "c23": "c23/math/atan2_bench.c",
+        "rust": "rust/math/atan2_bench.rs",
+        "ops": 1000000,
+        "work": "1M atan2(y, x) calls (f64)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 164.83,
+        "kernel_ms": 11.502,
+        "ns_per_op": 11.5,
+        "wall_ms": 17.37,
+        "checksum": "-60415"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 125.49,
+        "kernel_ms": 10.94,
+        "ns_per_op": 10.94,
+        "wall_ms": 16.66,
+        "checksum": "-60415"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 207.52,
+        "kernel_ms": 10.317,
+        "ns_per_op": 10.32,
+        "wall_ms": 15.98,
+        "checksum": "-60415"
+      },
+      "parity": true
+    },
+    {
+      "category": "math",
+      "name": "FmaBench",
+      "ops": 1000000,
+      "work": "1M 4-lane multiply-add steps (f64)",
+      "vex": {
+        "category": "math",
+        "name": "FmaBench",
+        "path": "vex/math/FmaBench.vex",
+        "c23": "c23/math/fma_bench.c",
+        "rust": "rust/math/fma_bench.rs",
+        "ops": 1000000,
+        "work": "1M 4-lane multiply-add steps (f64)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 124.65,
+        "kernel_ms": 1.074,
+        "ns_per_op": 1.07,
+        "wall_ms": 10.7,
+        "checksum": "16073480"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 142.97,
+        "kernel_ms": 0.413,
+        "ns_per_op": 0.41,
+        "wall_ms": 7.89,
+        "checksum": "16073480"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 218.97,
+        "kernel_ms": 0.949,
+        "ns_per_op": 0.95,
+        "wall_ms": 9.85,
+        "checksum": "16073480"
+      },
+      "parity": true
+    },
+    {
+      "category": "math",
+      "name": "IntDivModBench",
+      "ops": 1000000,
+      "work": "1M non-constant u64 div + mod pairs",
+      "vex": {
+        "category": "math",
+        "name": "IntDivModBench",
+        "path": "vex/math/IntDivModBench.vex",
+        "c23": "c23/math/int_div_mod.c",
+        "rust": "rust/math/int_div_mod.rs",
+        "ops": 1000000,
+        "work": "1M non-constant u64 div + mod pairs",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 169.18,
+        "kernel_ms": 10.711,
+        "ns_per_op": 10.71,
+        "wall_ms": 22.4,
+        "checksum": "1989984408911963697"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 140.45,
+        "kernel_ms": 2.902,
+        "ns_per_op": 2.9,
+        "wall_ms": 11.17,
+        "checksum": "1989984408911963697"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 209.83,
+        "kernel_ms": 3.222,
+        "ns_per_op": 3.22,
+        "wall_ms": 13.71,
+        "checksum": "1989984408911963697"
+      },
+      "parity": true
+    },
+    {
+      "category": "math",
+      "name": "BitOpsBench",
+      "ops": 1000000,
+      "work": "1M 64-bit popcnt + bswap + clz + ctz ops",
+      "vex": {
+        "category": "math",
+        "name": "BitOpsBench",
+        "path": "vex/math/BitOpsBench.vex",
+        "c23": "c23/math/bit_ops.c",
+        "rust": "rust/math/bit_ops.rs",
+        "ops": 1000000,
+        "work": "1M 64-bit popcnt + bswap + clz + ctz ops",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 126.1,
+        "kernel_ms": 3.743,
+        "ns_per_op": 3.74,
+        "wall_ms": 10.83,
+        "checksum": "14077027947140245485"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 132.45,
+        "kernel_ms": 1.401,
+        "ns_per_op": 1.4,
+        "wall_ms": 11.12,
+        "checksum": "14077027947140245485"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 243.32,
+        "kernel_ms": 1.682,
+        "ns_per_op": 1.68,
+        "wall_ms": 11.98,
+        "checksum": "14077027947140245485"
+      },
+      "parity": true
+    },
+    {
+      "category": "math",
+      "name": "FixedPointBench",
+      "ops": 1000000,
+      "work": "1M Q16.16 fixed-point MAC + clamp steps",
+      "vex": {
+        "category": "math",
+        "name": "FixedPointBench",
+        "path": "vex/math/FixedPointBench.vex",
+        "c23": "c23/math/fixed_point.c",
+        "rust": "rust/math/fixed_point.rs",
+        "ops": 1000000,
+        "work": "1M Q16.16 fixed-point MAC + clamp steps",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 123.6,
+        "kernel_ms": 1.677,
+        "ns_per_op": 1.68,
+        "wall_ms": 5.87,
+        "checksum": "-83107615"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 137.59,
+        "kernel_ms": 6.364,
+        "ns_per_op": 6.36,
+        "wall_ms": 17.75,
+        "checksum": "-83107615"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 242.98,
+        "kernel_ms": 5.247,
+        "ns_per_op": 5.25,
+        "wall_ms": 14.07,
+        "checksum": "-83107615"
+      },
+      "parity": true
+    },
+    {
+      "category": "math",
+      "name": "ComplexFftBench",
+      "ops": 1024000,
+      "work": "200 x 1024-pt radix-2 FFT (1.024M butterflies)",
+      "vex": {
+        "category": "math",
+        "name": "ComplexFftBench",
+        "path": "vex/math/ComplexFftBench.vex",
+        "c23": "c23/math/complex_fft.c",
+        "rust": "rust/math/complex_fft.rs",
+        "ops": 1024000,
+        "work": "200 x 1024-pt radix-2 FFT (1.024M butterflies)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 173.51,
+        "kernel_ms": 3.423,
+        "ns_per_op": 3.34,
+        "wall_ms": 11.89,
+        "checksum": "7196159"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 212.26,
+        "kernel_ms": 2.412,
+        "ns_per_op": 2.36,
+        "wall_ms": 11.36,
+        "checksum": "7196159"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 352.67,
+        "kernel_ms": 2.503,
+        "ns_per_op": 2.44,
+        "wall_ms": 11.37,
+        "checksum": "7196159"
+      },
+      "parity": true
+    },
+    {
+      "category": "math",
+      "name": "RaySphereBench",
+      "ops": 1000000,
+      "work": "1M analytic ray-sphere intersection tests (f64)",
+      "vex": {
+        "category": "math",
+        "name": "RaySphereBench",
+        "path": "vex/math/RaySphereBench.vex",
+        "c23": "c23/math/ray_sphere.c",
+        "rust": "rust/math/ray_sphere.rs",
+        "ops": 1000000,
+        "work": "1M analytic ray-sphere intersection tests (f64)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 170.17,
+        "kernel_ms": 2.766,
+        "ns_per_op": 2.77,
+        "wall_ms": 11.58,
+        "checksum": "29632712"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 159.03,
+        "kernel_ms": 2.473,
+        "ns_per_op": 2.47,
+        "wall_ms": 12.59,
+        "checksum": "29632712"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 240.18,
+        "kernel_ms": 3.619,
+        "ns_per_op": 3.62,
+        "wall_ms": 12.32,
+        "checksum": "29632712"
+      },
+      "parity": true
+    },
+    {
+      "category": "alloc",
+      "name": "AllocBench",
+      "ops": 1000000,
+      "work": "1M heap object construct+mix+deconstruct cycles",
+      "vex": {
+        "category": "alloc",
+        "name": "AllocBench",
+        "path": "vex/alloc/AllocBench.vex",
+        "c23": "c23/alloc/alloc_bench.c",
+        "rust": "rust/alloc/alloc_bench.rs",
+        "ops": 1000000,
+        "work": "1M heap object construct+mix+deconstruct cycles",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 124.43,
+        "kernel_ms": 1.654,
+        "ns_per_op": 1.65,
+        "wall_ms": 11.83,
+        "checksum": "9266351896032"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 138.31,
+        "kernel_ms": 16.611,
+        "ns_per_op": 16.61,
+        "wall_ms": 23.78,
+        "checksum": "9266351896032"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 237.66,
+        "kernel_ms": 17.761,
+        "ns_per_op": 17.76,
+        "wall_ms": 26.94,
+        "checksum": "9266351896032"
+      },
+      "parity": true
+    },
+    {
+      "category": "alloc",
+      "name": "AllocEscapeBench",
+      "ops": 1000000,
+      "work": "1M escaping heap objects (100 x 10k live batches)",
+      "vex": {
+        "category": "alloc",
+        "name": "AllocEscapeBench",
+        "path": "vex/alloc/AllocEscapeBench.vex",
+        "c23": "c23/alloc/alloc_escape.c",
+        "rust": "rust/alloc/alloc_escape.rs",
+        "ops": 1000000,
+        "work": "1M escaping heap objects (100 x 10k live batches)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 136.28,
+        "kernel_ms": 26.727,
+        "ns_per_op": 26.73,
+        "wall_ms": 34.83,
+        "checksum": "9266351896032"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 185.49,
+        "kernel_ms": 15.99,
+        "ns_per_op": 15.99,
+        "wall_ms": 21.08,
+        "checksum": "9266351896032"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 259.58,
+        "kernel_ms": 20.1,
+        "ns_per_op": 20.1,
+        "wall_ms": 24.75,
+        "checksum": "9266351896032"
+      },
+      "parity": true
+    },
+    {
+      "category": "alloc",
+      "name": "ArenaBumpBench",
+      "ops": 1000000,
+      "work": "1M bump-pointer slab allocations (100 x 10k)",
+      "vex": {
+        "category": "alloc",
+        "name": "ArenaBumpBench",
+        "path": "vex/alloc/ArenaBumpBench.vex",
+        "c23": "c23/alloc/arena_bump.c",
+        "rust": "rust/alloc/arena_bump.rs",
+        "ops": 1000000,
+        "work": "1M bump-pointer slab allocations (100 x 10k)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 125.47,
+        "kernel_ms": 2.288,
+        "ns_per_op": 2.29,
+        "wall_ms": 11.06,
+        "checksum": "3500000"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 155.4,
+        "kernel_ms": 0.185,
+        "ns_per_op": 0.18,
+        "wall_ms": 7.48,
+        "checksum": "3500000"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 236.39,
+        "kernel_ms": 2.058,
+        "ns_per_op": 2.06,
+        "wall_ms": 10.5,
+        "checksum": "3500000"
+      },
+      "parity": true
+    },
+    {
+      "category": "sort",
+      "name": "SortBench",
+      "ops": 1000000,
+      "work": "1M u32 4-pass LSD 256-bucket radix sort",
+      "vex": {
+        "category": "sort",
+        "name": "SortBench",
+        "path": "vex/sort/SortBench.vex",
+        "c23": "c23/sort/sort_bench.c",
+        "rust": "rust/sort/sort_bench.rs",
+        "ops": 1000000,
+        "work": "1M u32 4-pass LSD 256-bucket radix sort",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 124.41,
+        "kernel_ms": 7.596,
+        "ns_per_op": 7.6,
+        "wall_ms": 19.9,
+        "checksum": "6441102484"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 145.38,
+        "kernel_ms": 8.181,
+        "ns_per_op": 8.18,
+        "wall_ms": 18.61,
+        "checksum": "6441102484"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 264.33,
+        "kernel_ms": 7.171,
+        "ns_per_op": 7.17,
+        "wall_ms": 17.14,
+        "checksum": "6441102484"
+      },
+      "parity": true
+    },
+    {
+      "category": "structures",
+      "name": "HashMapBench",
+      "ops": 1000000,
+      "work": "1M open-addressing hash ops (500k put + 500k get)",
+      "vex": {
+        "category": "structures",
+        "name": "HashMapBench",
+        "path": "vex/structures/HashMapBench.vex",
+        "c23": "c23/structures/hashmap_bench.c",
+        "rust": "rust/structures/hashmap_bench.rs",
+        "ops": 1000000,
+        "work": "1M open-addressing hash ops (500k put + 500k get)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 124.12,
+        "kernel_ms": 11.307,
+        "ns_per_op": 11.31,
+        "wall_ms": 21.44,
+        "checksum": "2124997250000"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 159.73,
+        "kernel_ms": 10.469,
+        "ns_per_op": 10.47,
+        "wall_ms": 17.58,
+        "checksum": "2124997250000"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 241.39,
+        "kernel_ms": 11.758,
+        "ns_per_op": 11.76,
+        "wall_ms": 17.86,
+        "checksum": "2124997250000"
+      },
+      "parity": true
+    },
+    {
+      "category": "string",
+      "name": "StringScanBench",
+      "ops": 1000000,
+      "work": "1M ASCII bytes word count + fold + FNV-1a",
+      "vex": {
+        "category": "string",
+        "name": "StringScanBench",
+        "path": "vex/string/StringScanBench.vex",
+        "c23": "c23/string/string_scan.c",
+        "rust": "rust/string/string_scan.rs",
+        "ops": 1000000,
+        "work": "1M ASCII bytes word count + fold + FNV-1a",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 126.39,
+        "kernel_ms": 2.277,
+        "ns_per_op": 2.28,
+        "wall_ms": 12.55,
+        "checksum": "6779783840301510404"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 155.14,
+        "kernel_ms": 2.232,
+        "ns_per_op": 2.23,
+        "wall_ms": 14.15,
+        "checksum": "6779783840301510404"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 221.05,
+        "kernel_ms": 1.998,
+        "ns_per_op": 2.0,
+        "wall_ms": 12.23,
+        "checksum": "6779783840301510404"
+      },
+      "parity": true
+    },
+    {
+      "category": "string",
+      "name": "Utf8DecodeBench",
+      "ops": 1000000,
+      "work": "1M UTF-8 bytes decoded to Unicode scalar values",
+      "vex": {
+        "category": "string",
+        "name": "Utf8DecodeBench",
+        "path": "vex/string/Utf8DecodeBench.vex",
+        "c23": "c23/string/utf8_decode.c",
+        "rust": "rust/string/utf8_decode.rs",
+        "ops": 1000000,
+        "work": "1M UTF-8 bytes decoded to Unicode scalar values",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 123.92,
+        "kernel_ms": 1.121,
+        "ns_per_op": 1.12,
+        "wall_ms": 10.13,
+        "checksum": "13732243008"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 146.4,
+        "kernel_ms": 0.899,
+        "ns_per_op": 0.9,
+        "wall_ms": 9.02,
+        "checksum": "13732243008"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 217.8,
+        "kernel_ms": 0.745,
+        "ns_per_op": 0.74,
+        "wall_ms": 10.95,
+        "checksum": "13732243008"
+      },
+      "parity": true
+    },
+    {
+      "category": "crypto",
+      "name": "HashBench",
+      "ops": 1000000,
+      "work": "1M ChaCha20 ARX quarter rounds (32-bit rotl)",
+      "vex": {
+        "category": "crypto",
+        "name": "HashBench",
+        "path": "vex/crypto/HashBench.vex",
+        "c23": "c23/crypto/hash_bench.c",
+        "rust": "rust/crypto/hash_bench.rs",
+        "ops": 1000000,
+        "work": "1M ChaCha20 ARX quarter rounds (32-bit rotl)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 122.56,
+        "kernel_ms": 12.165,
+        "ns_per_op": 12.16,
+        "wall_ms": 20.51,
+        "checksum": "1487475970001064087"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 130.94,
+        "kernel_ms": 6.692,
+        "ns_per_op": 6.69,
+        "wall_ms": 15.4,
+        "checksum": "1487475970001064087"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 204.06,
+        "kernel_ms": 5.472,
+        "ns_per_op": 5.47,
+        "wall_ms": 11.28,
+        "checksum": "1487475970001064087"
+      },
+      "parity": true
+    },
+    {
+      "category": "buffer",
+      "name": "BufferBench",
+      "ops": 1000000,
+      "work": "1M byte #bounded transform + rolling hash",
+      "vex": {
+        "category": "buffer",
+        "name": "BufferBench",
+        "path": "vex/buffer/BufferBench.vex",
+        "c23": "c23/buffer/buffer_bench.c",
+        "rust": "rust/buffer/buffer_bench.rs",
+        "ops": 1000000,
+        "work": "1M byte #bounded transform + rolling hash",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 122.97,
+        "kernel_ms": 2.328,
+        "ns_per_op": 2.33,
+        "wall_ms": 10.27,
+        "checksum": "14021411357167384320"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 261.34,
+        "kernel_ms": 1.609,
+        "ns_per_op": 1.61,
+        "wall_ms": 11.52,
+        "checksum": "14021411357167384320"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 567.66,
+        "kernel_ms": 1.468,
+        "ns_per_op": 1.47,
+        "wall_ms": 11.58,
+        "checksum": "14021411357167384320"
+      },
+      "parity": true
+    },
+    {
+      "category": "buffer",
+      "name": "RingBufferBench",
+      "ops": 1000000,
+      "work": "1M ring-buffer push + pop cycles (4096-slot)",
+      "vex": {
+        "category": "buffer",
+        "name": "RingBufferBench",
+        "path": "vex/buffer/RingBufferBench.vex",
+        "c23": "c23/buffer/ring_buffer.c",
+        "rust": "rust/buffer/ring_buffer.rs",
+        "ops": 1000000,
+        "work": "1M ring-buffer push + pop cycles (4096-slot)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 124.61,
+        "kernel_ms": 1.592,
+        "ns_per_op": 1.59,
+        "wall_ms": 10.41,
+        "checksum": "8627272395661142240"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 423.87,
+        "kernel_ms": 0.64,
+        "ns_per_op": 0.64,
+        "wall_ms": 8.22,
+        "checksum": "8627272395661142240"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 573.32,
+        "kernel_ms": 0.632,
+        "ns_per_op": 0.63,
+        "wall_ms": 9.93,
+        "checksum": "8627272395661142240"
+      },
+      "parity": true
+    },
+    {
+      "category": "buffer",
+      "name": "MemcpyStrideBench",
+      "ops": 1000000,
+      "work": "1M strided u64 gather-scatter copies (16 MiB)",
+      "vex": {
+        "category": "buffer",
+        "name": "MemcpyStrideBench",
+        "path": "vex/buffer/MemcpyStrideBench.vex",
+        "c23": "c23/buffer/memcpy_stride.c",
+        "rust": "rust/buffer/memcpy_stride.rs",
+        "ops": 1000000,
+        "work": "1M strided u64 gather-scatter copies (16 MiB)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 123.4,
+        "kernel_ms": 12.429,
+        "ns_per_op": 12.43,
+        "wall_ms": 29.46,
+        "checksum": "2212686659386960832"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 363.61,
+        "kernel_ms": 6.156,
+        "ns_per_op": 6.16,
+        "wall_ms": 17.52,
+        "checksum": "2212686659386960832"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 289.79,
+        "kernel_ms": 3.038,
+        "ns_per_op": 3.04,
+        "wall_ms": 12.12,
+        "checksum": "2212686659386960832"
+      },
+      "parity": true
+    },
+    {
+      "category": "buffer",
+      "name": "UnalignedReadBench",
+      "ops": 1000000,
+      "work": "1M unaligned little-endian u64 byte-offset loads",
+      "vex": {
+        "category": "buffer",
+        "name": "UnalignedReadBench",
+        "path": "vex/buffer/UnalignedReadBench.vex",
+        "c23": "c23/buffer/unaligned_read.c",
+        "rust": "rust/buffer/unaligned_read.rs",
+        "ops": 1000000,
+        "work": "1M unaligned little-endian u64 byte-offset loads",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 136.36,
+        "kernel_ms": 2.435,
+        "ns_per_op": 2.43,
+        "wall_ms": 9.97,
+        "checksum": "54043472567955072"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 176.77,
+        "kernel_ms": 2.114,
+        "ns_per_op": 2.11,
+        "wall_ms": 11.59,
+        "checksum": "54043472567955072"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 320.89,
+        "kernel_ms": 2.106,
+        "ns_per_op": 2.11,
+        "wall_ms": 12.33,
+        "checksum": "54043472567955072"
+      },
+      "parity": true
+    },
+    {
+      "category": "buffer",
+      "name": "SoaVsAosBench",
+      "ops": 1000000,
+      "work": "1M 4-field f32 reductions (500k SoA + 500k AoS)",
+      "vex": {
+        "category": "buffer",
+        "name": "SoaVsAosBench",
+        "path": "vex/buffer/SoaVsAosBench.vex",
+        "c23": "c23/buffer/soa_vs_aos.c",
+        "rust": "rust/buffer/soa_vs_aos.rs",
+        "ops": 1000000,
+        "work": "1M 4-field f32 reductions (500k SoA + 500k AoS)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 127.59,
+        "kernel_ms": 1.074,
+        "ns_per_op": 1.07,
+        "wall_ms": 8.32,
+        "checksum": "62999776"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 215.89,
+        "kernel_ms": 1.556,
+        "ns_per_op": 1.56,
+        "wall_ms": 13.4,
+        "checksum": "62999776"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 353.25,
+        "kernel_ms": 1.725,
+        "ns_per_op": 1.72,
+        "wall_ms": 11.58,
+        "checksum": "62999776"
+      },
+      "parity": true
+    },
+    {
+      "category": "image",
+      "name": "ImageBlendBench",
+      "ops": 1000000,
+      "work": "1M RGBA8 pixel alpha-over blend + luma",
+      "vex": {
+        "category": "image",
+        "name": "ImageBlendBench",
+        "path": "vex/image/ImageBlendBench.vex",
+        "c23": "c23/image/image_blend.c",
+        "rust": "rust/image/image_blend.rs",
+        "ops": 1000000,
+        "work": "1M RGBA8 pixel alpha-over blend + luma",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 124.27,
+        "kernel_ms": 4.862,
+        "ns_per_op": 4.86,
+        "wall_ms": 16.92,
+        "checksum": "125226471"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 218.54,
+        "kernel_ms": 2.504,
+        "ns_per_op": 2.5,
+        "wall_ms": 14.89,
+        "checksum": "125226471"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 316.56,
+        "kernel_ms": 1.839,
+        "ns_per_op": 1.84,
+        "wall_ms": 12.23,
+        "checksum": "125226471"
+      },
+      "parity": true
+    },
+    {
+      "category": "io",
+      "name": "ConsolePrintBench",
+      "ops": 1000000,
+      "work": "1M stdout print calls (Console.print/fputs/print!)",
+      "vex": {
+        "category": "io",
+        "name": "ConsolePrintBench",
+        "path": "vex/io/ConsolePrintBench.vex",
+        "c23": "c23/io/console_print.c",
+        "rust": "rust/io/console_print.rs",
+        "ops": 1000000,
+        "work": "1M stdout print calls (Console.print/fputs/print!)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 150.87,
+        "kernel_ms": 5.185,
+        "ns_per_op": 5.18,
+        "wall_ms": 15.62,
+        "checksum": "1000000"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 169.17,
+        "kernel_ms": 22.491,
+        "ns_per_op": 22.49,
+        "wall_ms": 28.53,
+        "checksum": "1000000"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 310.82,
+        "kernel_ms": 18.131,
+        "ns_per_op": 18.13,
+        "wall_ms": 23.79,
+        "checksum": "1000000"
+      },
+      "parity": true
+    },
+    {
+      "category": "cpu",
+      "name": "BoundedSumBench",
+      "ops": 16777216,
+      "work": "16.7M #bounded loads + 2M vec4<f32>",
+      "vex": {
+        "category": "cpu",
+        "name": "BoundedSumBench",
+        "path": "vex/cpu/BoundedSumBench.vex",
+        "c23": "c23/cpu/bounded_sum.c",
+        "rust": "rust/cpu/bounded_sum.rs",
+        "ops": 16777216,
+        "work": "16.7M #bounded loads + 2M vec4<f32>",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 145.7,
+        "kernel_ms": 10.191,
+        "ns_per_op": 0.61,
+        "wall_ms": 18.36,
+        "checksum": "8586545984"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 200.85,
+        "kernel_ms": 2.599,
+        "ns_per_op": 0.15,
+        "wall_ms": 13.56,
+        "checksum": "8586545984"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 286.3,
+        "kernel_ms": 4.332,
+        "ns_per_op": 0.26,
+        "wall_ms": 13.83,
+        "checksum": "8586545984"
+      },
+      "parity": true
+    },
+    {
+      "category": "concurrent",
+      "name": "ThreadParallelBench",
+      "ops": 8000000,
+      "work": "4 OS threads x 2M disjoint hash steps",
+      "vex": {
+        "category": "concurrent",
+        "name": "ThreadParallelBench",
+        "path": "vex/concurrent/ThreadParallelBench.vex",
+        "c23": "c23/concurrent/thread_parallel.c",
+        "rust": "rust/concurrent/thread_parallel.rs",
+        "ops": 8000000,
+        "work": "4 OS threads x 2M disjoint hash steps",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 147.5,
+        "kernel_ms": 4.69,
+        "ns_per_op": 0.59,
+        "wall_ms": 11.97,
+        "checksum": "9520257055675232404"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 178.56,
+        "kernel_ms": 5.358,
+        "ns_per_op": 0.67,
+        "wall_ms": 15.53,
+        "checksum": "9520257055675232404"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 1053.09,
+        "kernel_ms": 5.857,
+        "ns_per_op": 0.73,
+        "wall_ms": 15.5,
+        "checksum": "9520257055675232404"
+      },
+      "parity": true
+    },
+    {
+      "category": "concurrent",
+      "name": "AtomicBench",
+      "ops": 1000000,
+      "work": "4 OS threads x 250k atomic<u64>++ (1M total)",
+      "vex": {
+        "category": "concurrent",
+        "name": "AtomicBench",
+        "path": "vex/concurrent/AtomicBench.vex",
+        "c23": "c23/concurrent/atomic_bench.c",
+        "rust": "rust/concurrent/atomic_bench.rs",
+        "ops": 1000000,
+        "work": "4 OS threads x 250k atomic<u64>++ (1M total)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 171.65,
+        "kernel_ms": 14.717,
+        "ns_per_op": 14.72,
+        "wall_ms": 24.57,
+        "checksum": "1000000"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 141.81,
+        "kernel_ms": 11.5,
+        "ns_per_op": 11.5,
+        "wall_ms": 28.42,
+        "checksum": "1000000"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 1032.9,
+        "kernel_ms": 10.095,
+        "ns_per_op": 10.1,
+        "wall_ms": 26.12,
+        "checksum": "1000000"
+      },
+      "parity": true
+    },
+    {
+      "category": "filesys",
+      "name": "FilesysBench",
+      "ops": 33554432,
+      "work": "64 x 256 KiB write+stat+read (32 MiB)",
+      "vex": {
+        "category": "filesys",
+        "name": "FilesysBench",
+        "path": "vex/filesys/FilesysBench.vex",
+        "c23": "c23/filesys/filesys_bench.c",
+        "rust": "rust/filesys/filesys_bench.rs",
+        "ops": 33554432,
+        "work": "64 x 256 KiB write+stat+read (32 MiB)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 197.34,
+        "kernel_ms": 50.828,
+        "ns_per_op": 1.51,
+        "wall_ms": 59.64,
+        "checksum": "33554432"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 691.59,
+        "kernel_ms": 37.343,
+        "ns_per_op": 1.11,
+        "wall_ms": 45.71,
+        "checksum": "33554432"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 859.8,
+        "kernel_ms": 36.697,
+        "ns_per_op": 1.09,
+        "wall_ms": 44.32,
+        "checksum": "33554432"
+      },
+      "parity": true
+    },
+    {
+      "category": "time",
+      "name": "TimeBench",
+      "ops": 1000000,
+      "work": "1M monotonic clock samples",
+      "vex": {
+        "category": "time",
+        "name": "TimeBench",
+        "path": "vex/time/TimeBench.vex",
+        "c23": "c23/time/time_bench.c",
+        "rust": "rust/time/time_bench.rs",
+        "ops": 1000000,
+        "work": "1M monotonic clock samples",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 169.25,
+        "kernel_ms": 14.782,
+        "ns_per_op": 14.78,
+        "wall_ms": 22.24,
+        "checksum": "1000000"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 269.18,
+        "kernel_ms": 24.225,
+        "ns_per_op": 24.23,
+        "wall_ms": 30.69,
+        "checksum": "1000000"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 294.7,
+        "kernel_ms": 21.394,
+        "ns_per_op": 21.39,
+        "wall_ms": 27.96,
+        "checksum": "1000000"
+      },
+      "parity": true
+    },
+    {
+      "category": "gpu",
+      "name": "ShaderComputeBench",
+      "ops": 4194304,
+      "work": "16 x 262k #discrete shader lanes (4.19M)",
+      "vex": {
+        "category": "gpu",
+        "name": "ShaderComputeBench",
+        "path": "vex/gpu/ShaderComputeBench.vex",
+        "c23": "c23/gpu/shader_compute.c",
+        "rust": "rust/gpu/shader_compute.rs",
+        "ops": 4194304,
+        "work": "16 x 262k #discrete shader lanes (4.19M)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 130.3,
+        "kernel_ms": 4.901,
+        "ns_per_op": 1.17,
+        "wall_ms": 12.3,
+        "checksum": "250740736"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 302.89,
+        "kernel_ms": 4.44,
+        "ns_per_op": 1.06,
+        "wall_ms": 14.89,
+        "checksum": "250740736"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 664.25,
+        "kernel_ms": 3.094,
+        "ns_per_op": 0.74,
+        "wall_ms": 14.9,
+        "checksum": "250740736"
+      },
+      "parity": true
+    },
+    {
+      "category": "discrete",
+      "name": "DiscreteSaxpyBench",
+      "ops": 1000000,
+      "work": "1M f32 SAXPY lanes (#discrete vs pthread vs thread::scope)",
+      "vex": {
+        "category": "discrete",
+        "name": "DiscreteSaxpyBench",
+        "path": "vex/discrete/DiscreteSaxpyBench.vex",
+        "c23": "c23/discrete/discrete_saxpy.c",
+        "rust": "rust/discrete/discrete_saxpy.rs",
+        "ops": 1000000,
+        "work": "1M f32 SAXPY lanes (#discrete vs pthread vs thread::scope)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 128.02,
+        "kernel_ms": 1.097,
+        "ns_per_op": 1.1,
+        "wall_ms": 14.73,
+        "checksum": "1147462112"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 272.14,
+        "kernel_ms": 0.357,
+        "ns_per_op": 0.36,
+        "wall_ms": 11.75,
+        "checksum": "1147462112"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 762.59,
+        "kernel_ms": 0.302,
+        "ns_per_op": 0.3,
+        "wall_ms": 10.25,
+        "checksum": "1147462112"
+      },
+      "parity": true
+    },
+    {
+      "category": "discrete",
+      "name": "DiscreteMandelbrotBench",
+      "ops": 1000000,
+      "work": "1M Mandelbrot pixels (1000x1000, max 64 iter, f32)",
+      "vex": {
+        "category": "discrete",
+        "name": "DiscreteMandelbrotBench",
+        "path": "vex/discrete/DiscreteMandelbrotBench.vex",
+        "c23": "c23/discrete/discrete_mandelbrot.c",
+        "rust": "rust/discrete/discrete_mandelbrot.rs",
+        "ops": 1000000,
+        "work": "1M Mandelbrot pixels (1000x1000, max 64 iter, f32)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 135.61,
+        "kernel_ms": 15.624,
+        "ns_per_op": 15.62,
+        "wall_ms": 21.0,
+        "checksum": "15387223"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 327.75,
+        "kernel_ms": 17.019,
+        "ns_per_op": 17.02,
+        "wall_ms": 22.86,
+        "checksum": "15387223"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 799.71,
+        "kernel_ms": 16.726,
+        "ns_per_op": 16.73,
+        "wall_ms": 24.32,
+        "checksum": "15387223"
+      },
+      "parity": true
+    },
+    {
+      "category": "discrete",
+      "name": "DiscreteBlurBench",
+      "ops": 1000000,
+      "work": "1M pixels 3x3 box blur stencil (1000x1000, f32)",
+      "vex": {
+        "category": "discrete",
+        "name": "DiscreteBlurBench",
+        "path": "vex/discrete/DiscreteBlurBench.vex",
+        "c23": "c23/discrete/discrete_blur.c",
+        "rust": "rust/discrete/discrete_blur.rs",
+        "ops": 1000000,
+        "work": "1M pixels 3x3 box blur stencil (1000x1000, f32)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 125.62,
+        "kernel_ms": 2.762,
+        "ns_per_op": 2.76,
+        "wall_ms": 13.95,
+        "checksum": "559544426"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 238.99,
+        "kernel_ms": 2.328,
+        "ns_per_op": 2.33,
+        "wall_ms": 12.65,
+        "checksum": "559544426"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 1400.95,
+        "kernel_ms": 3.772,
+        "ns_per_op": 3.77,
+        "wall_ms": 13.36,
+        "checksum": "559544426"
+      },
+      "parity": true
+    },
+    {
+      "category": "discrete",
+      "name": "DiscreteNBodyBench",
+      "ops": 1000000,
+      "work": "1M pairwise N-body gravitational forces (1000x1000, f32)",
+      "vex": {
+        "category": "discrete",
+        "name": "DiscreteNBodyBench",
+        "path": "vex/discrete/DiscreteNBodyBench.vex",
+        "c23": "c23/discrete/discrete_nbody.c",
+        "rust": "rust/discrete/discrete_nbody.rs",
+        "ops": 1000000,
+        "work": "1M pairwise N-body gravitational forces (1000x1000, f32)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 169.88,
+        "kernel_ms": 2.195,
+        "ns_per_op": 2.19,
+        "wall_ms": 10.88,
+        "checksum": "0"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 872.61,
+        "kernel_ms": 0.717,
+        "ns_per_op": 0.72,
+        "wall_ms": 11.23,
+        "checksum": "0"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 1243.94,
+        "kernel_ms": 1.033,
+        "ns_per_op": 1.03,
+        "wall_ms": 12.13,
+        "checksum": "0"
+      },
+      "parity": true
+    },
+    {
+      "category": "discrete",
+      "name": "DiscreteParticleBench",
+      "ops": 1000000,
+      "work": "1M particle Euler+bounce updates (250k x 4 steps, f32)",
+      "vex": {
+        "category": "discrete",
+        "name": "DiscreteParticleBench",
+        "path": "vex/discrete/DiscreteParticleBench.vex",
+        "c23": "c23/discrete/discrete_particle.c",
+        "rust": "rust/discrete/discrete_particle.rs",
+        "ops": 1000000,
+        "work": "1M particle Euler+bounce updates (250k x 4 steps, f32)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 123.54,
+        "kernel_ms": 2.118,
+        "ns_per_op": 2.12,
+        "wall_ms": 12.92,
+        "checksum": "48086606"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 894.25,
+        "kernel_ms": 0.77,
+        "ns_per_op": 0.77,
+        "wall_ms": 10.85,
+        "checksum": "48086607"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 947.97,
+        "kernel_ms": 0.768,
+        "ns_per_op": 0.77,
+        "wall_ms": 8.61,
+        "checksum": "48086607"
+      },
+      "parity": false
+    },
+    {
+      "category": "parse",
+      "name": "JsonScanBench",
+      "ops": 1000000,
+      "work": "1M JSON bytes structural tokenizer + int parse",
+      "vex": {
+        "category": "parse",
+        "name": "JsonScanBench",
+        "path": "vex/parse/JsonScanBench.vex",
+        "c23": "c23/parse/json_scan.c",
+        "rust": "rust/parse/json_scan.rs",
+        "ops": 1000000,
+        "work": "1M JSON bytes structural tokenizer + int parse",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 125.04,
+        "kernel_ms": 1.358,
+        "ns_per_op": 1.36,
+        "wall_ms": 6.68,
+        "checksum": "90450240"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 278.49,
+        "kernel_ms": 1.203,
+        "ns_per_op": 1.2,
+        "wall_ms": 7.4,
+        "checksum": "90450240"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 562.55,
+        "kernel_ms": 1.43,
+        "ns_per_op": 1.43,
+        "wall_ms": 10.16,
+        "checksum": "90450240"
+      },
+      "parity": true
+    },
+    {
+      "category": "parse",
+      "name": "CsvParseBench",
+      "ops": 1000000,
+      "work": "1M CSV bytes (50k 4-column numeric rows)",
+      "vex": {
+        "category": "parse",
+        "name": "CsvParseBench",
+        "path": "vex/parse/CsvParseBench.vex",
+        "c23": "c23/parse/csv_parse.c",
+        "rust": "rust/parse/csv_parse.rs",
+        "ops": 1000000,
+        "work": "1M CSV bytes (50k 4-column numeric rows)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 123.28,
+        "kernel_ms": 1.612,
+        "ns_per_op": 1.61,
+        "wall_ms": 12.05,
+        "checksum": "19326802240"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 424.97,
+        "kernel_ms": 3.67,
+        "ns_per_op": 3.67,
+        "wall_ms": 12.62,
+        "checksum": "19326802240"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 508.49,
+        "kernel_ms": 3.441,
+        "ns_per_op": 3.44,
+        "wall_ms": 13.32,
+        "checksum": "19326802240"
+      },
+      "parity": true
+    },
+    {
+      "category": "parse",
+      "name": "Base64Bench",
+      "ops": 999999,
+      "work": "1M bytes RFC 4648 Base64 encode + decode",
+      "vex": {
+        "category": "parse",
+        "name": "Base64Bench",
+        "path": "vex/parse/Base64Bench.vex",
+        "c23": "c23/parse/base64_bench.c",
+        "rust": "rust/parse/base64_bench.rs",
+        "ops": 999999,
+        "work": "1M bytes RFC 4648 Base64 encode + decode",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 129.1,
+        "kernel_ms": 2.711,
+        "ns_per_op": 2.71,
+        "wall_ms": 12.78,
+        "checksum": "136622686709"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 278.37,
+        "kernel_ms": 2.183,
+        "ns_per_op": 2.18,
+        "wall_ms": 22.69,
+        "checksum": "136622686709"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 366.14,
+        "kernel_ms": 2.253,
+        "ns_per_op": 2.25,
+        "wall_ms": 11.72,
+        "checksum": "136622686709"
+      },
+      "parity": true
+    },
+    {
+      "category": "parse",
+      "name": "HexEncodeBench",
+      "ops": 1000000,
+      "work": "1M bytes lowercase hex encode + decode",
+      "vex": {
+        "category": "parse",
+        "name": "HexEncodeBench",
+        "path": "vex/parse/HexEncodeBench.vex",
+        "c23": "c23/parse/hex_encode.c",
+        "rust": "rust/parse/hex_encode.rs",
+        "ops": 1000000,
+        "work": "1M bytes lowercase hex encode + decode",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 126.59,
+        "kernel_ms": 3.662,
+        "ns_per_op": 3.66,
+        "wall_ms": 37.28,
+        "checksum": "95230701188"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 265.58,
+        "kernel_ms": 1.998,
+        "ns_per_op": 2.0,
+        "wall_ms": 8.77,
+        "checksum": "95230701188"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 309.6,
+        "kernel_ms": 2.365,
+        "ns_per_op": 2.36,
+        "wall_ms": 10.26,
+        "checksum": "95230701188"
+      },
+      "parity": true
+    },
+    {
+      "category": "parse",
+      "name": "RleCompressBench",
+      "ops": 1000000,
+      "work": "1M bytes run-length encode + decode",
+      "vex": {
+        "category": "parse",
+        "name": "RleCompressBench",
+        "path": "vex/parse/RleCompressBench.vex",
+        "c23": "c23/parse/rle_compress.c",
+        "rust": "rust/parse/rle_compress.rs",
+        "ops": 1000000,
+        "work": "1M bytes run-length encode + decode",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 122.9,
+        "kernel_ms": 2.997,
+        "ns_per_op": 3.0,
+        "wall_ms": 15.26,
+        "checksum": "307825615664"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 190.26,
+        "kernel_ms": 1.375,
+        "ns_per_op": 1.38,
+        "wall_ms": 8.26,
+        "checksum": "307825615664"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 270.98,
+        "kernel_ms": 1.332,
+        "ns_per_op": 1.33,
+        "wall_ms": 10.16,
+        "checksum": "307825615664"
+      },
+      "parity": true
+    },
+    {
+      "category": "parse",
+      "name": "Lz77Bench",
+      "ops": 1000000,
+      "work": "1M bytes LZ77 3-byte hash-table match finder",
+      "vex": {
+        "category": "parse",
+        "name": "Lz77Bench",
+        "path": "vex/parse/Lz77Bench.vex",
+        "c23": "c23/parse/lz77_bench.c",
+        "rust": "rust/parse/lz77_bench.rs",
+        "ops": 1000000,
+        "work": "1M bytes LZ77 3-byte hash-table match finder",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 125.22,
+        "kernel_ms": 1.528,
+        "ns_per_op": 1.53,
+        "wall_ms": 9.45,
+        "checksum": "62459510042"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 213.75,
+        "kernel_ms": 0.752,
+        "ns_per_op": 0.75,
+        "wall_ms": 8.21,
+        "checksum": "62459510042"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 266.89,
+        "kernel_ms": 0.856,
+        "ns_per_op": 0.86,
+        "wall_ms": 10.17,
+        "checksum": "62459510042"
+      },
+      "parity": true
+    },
+    {
+      "category": "parse",
+      "name": "IntToStrBench",
+      "ops": 1000000,
+      "work": "1M u64 -> decimal ASCII formatting",
+      "vex": {
+        "category": "parse",
+        "name": "IntToStrBench",
+        "path": "vex/parse/IntToStrBench.vex",
+        "c23": "c23/parse/int_to_str.c",
+        "rust": "rust/parse/int_to_str.rs",
+        "ops": 1000000,
+        "work": "1M u64 -> decimal ASCII formatting",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 123.83,
+        "kernel_ms": 22.384,
+        "ns_per_op": 22.38,
+        "wall_ms": 28.63,
+        "checksum": "2602047717"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 157.94,
+        "kernel_ms": 20.439,
+        "ns_per_op": 20.44,
+        "wall_ms": 25.74,
+        "checksum": "2602047717"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 221.34,
+        "kernel_ms": 18.471,
+        "ns_per_op": 18.47,
+        "wall_ms": 25.38,
+        "checksum": "2602047717"
+      },
+      "parity": true
+    },
+    {
+      "category": "parse",
+      "name": "StrToIntBench",
+      "ops": 1000000,
+      "work": "1M 10-digit ASCII -> u64 decimal parses",
+      "vex": {
+        "category": "parse",
+        "name": "StrToIntBench",
+        "path": "vex/parse/StrToIntBench.vex",
+        "c23": "c23/parse/str_to_int.c",
+        "rust": "rust/parse/str_to_int.rs",
+        "ops": 1000000,
+        "work": "1M 10-digit ASCII -> u64 decimal parses",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 122.46,
+        "kernel_ms": 11.387,
+        "ns_per_op": 11.39,
+        "wall_ms": 18.23,
+        "checksum": "4999999899551200"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 163.36,
+        "kernel_ms": 3.739,
+        "ns_per_op": 3.74,
+        "wall_ms": 9.21,
+        "checksum": "4999999899551200"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 232.82,
+        "kernel_ms": 2.896,
+        "ns_per_op": 2.9,
+        "wall_ms": 9.17,
+        "checksum": "4999999899551200"
+      },
+      "parity": true
+    },
+    {
+      "category": "parse",
+      "name": "RegexMatchBench",
+      "ops": 1000000,
+      "work": "1M bytes 3-state identifier/number DFA scan",
+      "vex": {
+        "category": "parse",
+        "name": "RegexMatchBench",
+        "path": "vex/parse/RegexMatchBench.vex",
+        "c23": "c23/parse/regex_match.c",
+        "rust": "rust/parse/regex_match.rs",
+        "ops": 1000000,
+        "work": "1M bytes 3-state identifier/number DFA scan",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 127.26,
+        "kernel_ms": 5.493,
+        "ns_per_op": 5.49,
+        "wall_ms": 11.89,
+        "checksum": "996691184"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 149.47,
+        "kernel_ms": 1.577,
+        "ns_per_op": 1.58,
+        "wall_ms": 9.26,
+        "checksum": "996691184"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 207.53,
+        "kernel_ms": 1.715,
+        "ns_per_op": 1.72,
+        "wall_ms": 9.39,
+        "checksum": "996691184"
+      },
+      "parity": true
+    },
+    {
+      "category": "sort",
+      "name": "QuickSortBench",
+      "ops": 1000000,
+      "work": "1M u64 iterative Hoare quicksort",
+      "vex": {
+        "category": "sort",
+        "name": "QuickSortBench",
+        "path": "vex/sort/QuickSortBench.vex",
+        "c23": "c23/sort/quick_sort.c",
+        "rust": "rust/sort/quick_sort.rs",
+        "ops": 1000000,
+        "work": "1M u64 iterative Hoare quicksort",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 128.28,
+        "kernel_ms": 85.321,
+        "ns_per_op": 85.32,
+        "wall_ms": 94.36,
+        "checksum": "8608313057294425438"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 158.36,
+        "kernel_ms": 85.822,
+        "ns_per_op": 85.82,
+        "wall_ms": 108.04,
+        "checksum": "8608313057294425438"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 237.19,
+        "kernel_ms": 89.61,
+        "ns_per_op": 89.61,
+        "wall_ms": 105.92,
+        "checksum": "8608313057294425438"
+      },
+      "parity": true
+    },
+    {
+      "category": "sort",
+      "name": "MergeSortBench",
+      "ops": 1000000,
+      "work": "1M u64 bottom-up iterative merge sort",
+      "vex": {
+        "category": "sort",
+        "name": "MergeSortBench",
+        "path": "vex/sort/MergeSortBench.vex",
+        "c23": "c23/sort/merge_sort.c",
+        "rust": "rust/sort/merge_sort.rs",
+        "ops": 1000000,
+        "work": "1M u64 bottom-up iterative merge sort",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 126.87,
+        "kernel_ms": 107.638,
+        "ns_per_op": 107.64,
+        "wall_ms": 115.85,
+        "checksum": "5595105732530587740"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 168.06,
+        "kernel_ms": 60.135,
+        "ns_per_op": 60.13,
+        "wall_ms": 69.9,
+        "checksum": "5595105732530587740"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 264.92,
+        "kernel_ms": 94.432,
+        "ns_per_op": 94.43,
+        "wall_ms": 128.08,
+        "checksum": "5595105732530587740"
+      },
+      "parity": true
+    },
+    {
+      "category": "structures",
+      "name": "BinarySearchBench",
+      "ops": 1000000,
+      "work": "1M lower-bound binary searches (262k array)",
+      "vex": {
+        "category": "structures",
+        "name": "BinarySearchBench",
+        "path": "vex/structures/BinarySearchBench.vex",
+        "c23": "c23/structures/binary_search.c",
+        "rust": "rust/structures/binary_search.rs",
+        "ops": 1000000,
+        "work": "1M lower-bound binary searches (262k array)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 126.03,
+        "kernel_ms": 168.208,
+        "ns_per_op": 168.21,
+        "wall_ms": 174.34,
+        "checksum": "307852415051"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 139.04,
+        "kernel_ms": 81.771,
+        "ns_per_op": 81.77,
+        "wall_ms": 88.64,
+        "checksum": "307852415051"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 226.09,
+        "kernel_ms": 82.977,
+        "ns_per_op": 82.98,
+        "wall_ms": 88.58,
+        "checksum": "307852415051"
+      },
+      "parity": true
+    },
+    {
+      "category": "structures",
+      "name": "MinHeapBench",
+      "ops": 1000000,
+      "work": "1M binary min-heap ops (500k push + 500k pop)",
+      "vex": {
+        "category": "structures",
+        "name": "MinHeapBench",
+        "path": "vex/structures/MinHeapBench.vex",
+        "c23": "c23/structures/min_heap.c",
+        "rust": "rust/structures/min_heap.rs",
+        "ops": 1000000,
+        "work": "1M binary min-heap ops (500k push + 500k pop)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 126.41,
+        "kernel_ms": 77.725,
+        "ns_per_op": 77.72,
+        "wall_ms": 83.02,
+        "checksum": "2077061463069358191"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 156.49,
+        "kernel_ms": 37.378,
+        "ns_per_op": 37.38,
+        "wall_ms": 43.9,
+        "checksum": "2077061463069358191"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 220.97,
+        "kernel_ms": 42.026,
+        "ns_per_op": 42.03,
+        "wall_ms": 47.92,
+        "checksum": "2077061463069358191"
+      },
+      "parity": true
+    },
+    {
+      "category": "graph",
+      "name": "BfsBench",
+      "ops": 1000000,
+      "work": "BFS over 200k vertices / 1M directed edges",
+      "vex": {
+        "category": "graph",
+        "name": "BfsBench",
+        "path": "vex/graph/BfsBench.vex",
+        "c23": "c23/graph/bfs_bench.c",
+        "rust": "rust/graph/bfs_bench.rs",
+        "ops": 1000000,
+        "work": "BFS over 200k vertices / 1M directed edges",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 138.47,
+        "kernel_ms": 3.472,
+        "ns_per_op": 3.47,
+        "wall_ms": 10.1,
+        "checksum": "58434032606"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 157.34,
+        "kernel_ms": 2.418,
+        "ns_per_op": 2.42,
+        "wall_ms": 11.47,
+        "checksum": "58434032606"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 245.14,
+        "kernel_ms": 2.288,
+        "ns_per_op": 2.29,
+        "wall_ms": 13.69,
+        "checksum": "58434032606"
+      },
+      "parity": true
+    },
+    {
+      "category": "graph",
+      "name": "DijkstraBench",
+      "ops": 1000000,
+      "work": "Dijkstra shortest paths (100k V / 1M weighted E)",
+      "vex": {
+        "category": "graph",
+        "name": "DijkstraBench",
+        "path": "vex/graph/DijkstraBench.vex",
+        "c23": "c23/graph/dijkstra_bench.c",
+        "rust": "rust/graph/dijkstra_bench.rs",
+        "ops": 1000000,
+        "work": "Dijkstra shortest paths (100k V / 1M weighted E)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 128.91,
+        "kernel_ms": 37.282,
+        "ns_per_op": 37.28,
+        "wall_ms": 45.02,
+        "checksum": "617550216653"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 159.59,
+        "kernel_ms": 20.289,
+        "ns_per_op": 20.29,
+        "wall_ms": 29.59,
+        "checksum": "617550216653"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 246.61,
+        "kernel_ms": 25.006,
+        "ns_per_op": 25.01,
+        "wall_ms": 34.85,
+        "checksum": "617550216653"
+      },
+      "parity": true
+    },
+    {
+      "category": "structures",
+      "name": "UnionFindBench",
+      "ops": 1000000,
+      "work": "1M DSU ops (500k union + 500k find, 250k elems)",
+      "vex": {
+        "category": "structures",
+        "name": "UnionFindBench",
+        "path": "vex/structures/UnionFindBench.vex",
+        "c23": "c23/structures/union_find.c",
+        "rust": "rust/structures/union_find.rs",
+        "ops": 1000000,
+        "work": "1M DSU ops (500k union + 500k find, 250k elems)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 128.98,
+        "kernel_ms": 10.573,
+        "ns_per_op": 10.57,
+        "wall_ms": 16.76,
+        "checksum": "235981341224"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 137.72,
+        "kernel_ms": 9.515,
+        "ns_per_op": 9.52,
+        "wall_ms": 16.11,
+        "checksum": "235981341224"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 230.09,
+        "kernel_ms": 9.962,
+        "ns_per_op": 9.96,
+        "wall_ms": 18.5,
+        "checksum": "235981341224"
+      },
+      "parity": true
+    },
+    {
+      "category": "structures",
+      "name": "TrieLookupBench",
+      "ops": 1000000,
+      "work": "1M 8-symbol prefix trie lookups (4096 keys)",
+      "vex": {
+        "category": "structures",
+        "name": "TrieLookupBench",
+        "path": "vex/structures/TrieLookupBench.vex",
+        "c23": "c23/structures/trie_lookup.c",
+        "rust": "rust/structures/trie_lookup.rs",
+        "ops": 1000000,
+        "work": "1M 8-symbol prefix trie lookups (4096 keys)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 130.43,
+        "kernel_ms": 18.593,
+        "ns_per_op": 18.59,
+        "wall_ms": 26.44,
+        "checksum": "499683763667"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 140.84,
+        "kernel_ms": 7.631,
+        "ns_per_op": 7.63,
+        "wall_ms": 15.14,
+        "checksum": "499683763667"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 224.84,
+        "kernel_ms": 7.236,
+        "ns_per_op": 7.24,
+        "wall_ms": 16.71,
+        "checksum": "499683763667"
+      },
+      "parity": true
+    },
+    {
+      "category": "structures",
+      "name": "BloomFilterBench",
+      "ops": 1000000,
+      "work": "1M 3-hash Bloom filter ops (250k put + 750k get)",
+      "vex": {
+        "category": "structures",
+        "name": "BloomFilterBench",
+        "path": "vex/structures/BloomFilterBench.vex",
+        "c23": "c23/structures/bloom_filter.c",
+        "rust": "rust/structures/bloom_filter.rs",
+        "ops": 1000000,
+        "work": "1M 3-hash Bloom filter ops (250k put + 750k get)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 124.27,
+        "kernel_ms": 5.489,
+        "ns_per_op": 5.49,
+        "wall_ms": 13.43,
+        "checksum": "8232792106288655062"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 150.71,
+        "kernel_ms": 2.634,
+        "ns_per_op": 2.63,
+        "wall_ms": 9.93,
+        "checksum": "8232792106288655062"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 230.48,
+        "kernel_ms": 2.153,
+        "ns_per_op": 2.15,
+        "wall_ms": 9.19,
+        "checksum": "8232792106288655062"
+      },
+      "parity": true
+    },
+    {
+      "category": "structures",
+      "name": "LruCacheBench",
+      "ops": 1000000,
+      "work": "1M O(1) 4096-entry LRU cache get/put ops",
+      "vex": {
+        "category": "structures",
+        "name": "LruCacheBench",
+        "path": "vex/structures/LruCacheBench.vex",
+        "c23": "c23/structures/lru_cache.c",
+        "rust": "rust/structures/lru_cache.rs",
+        "ops": 1000000,
+        "work": "1M O(1) 4096-entry LRU cache get/put ops",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 126.75,
+        "kernel_ms": 5.222,
+        "ns_per_op": 5.22,
+        "wall_ms": 11.11,
+        "checksum": "664304866238"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 141.36,
+        "kernel_ms": 4.33,
+        "ns_per_op": 4.33,
+        "wall_ms": 10.78,
+        "checksum": "664304866238"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 218.66,
+        "kernel_ms": 3.561,
+        "ns_per_op": 3.56,
+        "wall_ms": 9.07,
+        "checksum": "664304866238"
+      },
+      "parity": true
+    },
+    {
+      "category": "crypto",
+      "name": "Sha256Bench",
+      "ops": 1000000,
+      "work": "1M bytes FIPS 180-4 SHA-256 (15,625 blocks)",
+      "vex": {
+        "category": "crypto",
+        "name": "Sha256Bench",
+        "path": "vex/crypto/Sha256Bench.vex",
+        "c23": "c23/crypto/sha256_bench.c",
+        "rust": "rust/crypto/sha256_bench.rs",
+        "ops": 1000000,
+        "work": "1M bytes FIPS 180-4 SHA-256 (15,625 blocks)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 133.95,
+        "kernel_ms": 13.261,
+        "ns_per_op": 13.26,
+        "wall_ms": 18.34,
+        "checksum": "10571867650711706201"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 130.92,
+        "kernel_ms": 4.743,
+        "ns_per_op": 4.74,
+        "wall_ms": 10.72,
+        "checksum": "10571867650711706201"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 218.0,
+        "kernel_ms": 6.975,
+        "ns_per_op": 6.97,
+        "wall_ms": 16.15,
+        "checksum": "10571867650711706201"
+      },
+      "parity": true
+    },
+    {
+      "category": "crypto",
+      "name": "Crc32Bench",
+      "ops": 1000000,
+      "work": "1M bytes table-driven IEEE 802.3 CRC-32",
+      "vex": {
+        "category": "crypto",
+        "name": "Crc32Bench",
+        "path": "vex/crypto/Crc32Bench.vex",
+        "c23": "c23/crypto/crc32_bench.c",
+        "rust": "rust/crypto/crc32_bench.rs",
+        "ops": 1000000,
+        "work": "1M bytes table-driven IEEE 802.3 CRC-32",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 146.69,
+        "kernel_ms": 3.782,
+        "ns_per_op": 3.78,
+        "wall_ms": 12.4,
+        "checksum": "484244424"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 157.69,
+        "kernel_ms": 4.153,
+        "ns_per_op": 4.15,
+        "wall_ms": 12.92,
+        "checksum": "484244424"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 213.09,
+        "kernel_ms": 3.663,
+        "ns_per_op": 3.66,
+        "wall_ms": 14.8,
+        "checksum": "484244424"
+      },
+      "parity": true
+    },
+    {
+      "category": "crypto",
+      "name": "XxHashBench",
+      "ops": 1000000,
+      "work": "1M u64 words 4-stripe XXH64 mixing",
+      "vex": {
+        "category": "crypto",
+        "name": "XxHashBench",
+        "path": "vex/crypto/XxHashBench.vex",
+        "c23": "c23/crypto/xxhash_bench.c",
+        "rust": "rust/crypto/xxhash_bench.rs",
+        "ops": 1000000,
+        "work": "1M u64 words 4-stripe XXH64 mixing",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 163.75,
+        "kernel_ms": 0.937,
+        "ns_per_op": 0.94,
+        "wall_ms": 11.03,
+        "checksum": "8085722938210618166"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 158.36,
+        "kernel_ms": 1.271,
+        "ns_per_op": 1.27,
+        "wall_ms": 14.5,
+        "checksum": "8085722938210618166"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 233.89,
+        "kernel_ms": 0.822,
+        "ns_per_op": 0.82,
+        "wall_ms": 11.6,
+        "checksum": "8085722938210618166"
+      },
+      "parity": true
+    },
+    {
+      "category": "crypto",
+      "name": "SipHashBench",
+      "ops": 1000000,
+      "work": "1M u64 words SipHash-2-4 ARX PRF",
+      "vex": {
+        "category": "crypto",
+        "name": "SipHashBench",
+        "path": "vex/crypto/SipHashBench.vex",
+        "c23": "c23/crypto/siphash_bench.c",
+        "rust": "rust/crypto/siphash_bench.rs",
+        "ops": 1000000,
+        "work": "1M u64 words SipHash-2-4 ARX PRF",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 152.96,
+        "kernel_ms": 8.06,
+        "ns_per_op": 8.06,
+        "wall_ms": 14.53,
+        "checksum": "13003085803968318404"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 151.55,
+        "kernel_ms": 4.678,
+        "ns_per_op": 4.68,
+        "wall_ms": 11.79,
+        "checksum": "13003085803968318404"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 217.01,
+        "kernel_ms": 6.084,
+        "ns_per_op": 6.08,
+        "wall_ms": 13.68,
+        "checksum": "13003085803968318404"
+      },
+      "parity": true
+    },
+    {
+      "category": "crypto",
+      "name": "AesRoundBench",
+      "ops": 1000000,
+      "work": "1M bytes AES-128 10-round block cipher",
+      "vex": {
+        "category": "crypto",
+        "name": "AesRoundBench",
+        "path": "vex/crypto/AesRoundBench.vex",
+        "c23": "c23/crypto/aes_round.c",
+        "rust": "rust/crypto/aes_round.rs",
+        "ops": 1000000,
+        "work": "1M bytes AES-128 10-round block cipher",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 132.71,
+        "kernel_ms": 24.583,
+        "ns_per_op": 24.58,
+        "wall_ms": 31.05,
+        "checksum": "3037147506230177616"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 162.02,
+        "kernel_ms": 8.071,
+        "ns_per_op": 8.07,
+        "wall_ms": 15.51,
+        "checksum": "3037147506230177616"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 292.77,
+        "kernel_ms": 8.039,
+        "ns_per_op": 8.04,
+        "wall_ms": 17.27,
+        "checksum": "3037147506230177616"
+      },
+      "parity": true
+    },
+    {
+      "category": "image",
+      "name": "BoxBlurBench",
+      "ops": 1000000,
+      "work": "1M px 3x3 integer box blur (1000x1000)",
+      "vex": {
+        "category": "image",
+        "name": "BoxBlurBench",
+        "path": "vex/image/BoxBlurBench.vex",
+        "c23": "c23/image/box_blur.c",
+        "rust": "rust/image/box_blur.rs",
+        "ops": 1000000,
+        "work": "1M px 3x3 integer box blur (1000x1000)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 130.09,
+        "kernel_ms": 5.425,
+        "ns_per_op": 5.43,
+        "wall_ms": 15.41,
+        "checksum": "16689149606"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 157.88,
+        "kernel_ms": 1.312,
+        "ns_per_op": 1.31,
+        "wall_ms": 14.37,
+        "checksum": "16689149606"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 262.05,
+        "kernel_ms": 0.252,
+        "ns_per_op": 0.25,
+        "wall_ms": 10.52,
+        "checksum": "16689149606"
+      },
+      "parity": true
+    },
+    {
+      "category": "image",
+      "name": "SobelEdgeBench",
+      "ops": 1000000,
+      "work": "1M px 3x3 Sobel edge detector (1000x1000)",
+      "vex": {
+        "category": "image",
+        "name": "SobelEdgeBench",
+        "path": "vex/image/SobelEdgeBench.vex",
+        "c23": "c23/image/sobel_edge.c",
+        "rust": "rust/image/sobel_edge.rs",
+        "ops": 1000000,
+        "work": "1M px 3x3 Sobel edge detector (1000x1000)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 132.78,
+        "kernel_ms": 8.687,
+        "ns_per_op": 8.69,
+        "wall_ms": 38.91,
+        "checksum": "21662735930"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 187.95,
+        "kernel_ms": 0.802,
+        "ns_per_op": 0.8,
+        "wall_ms": 8.74,
+        "checksum": "21662735930"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 261.2,
+        "kernel_ms": 0.916,
+        "ns_per_op": 0.92,
+        "wall_ms": 15.38,
+        "checksum": "21662735930"
+      },
+      "parity": true
+    },
+    {
+      "category": "image",
+      "name": "RgbToGrayBench",
+      "ops": 1000000,
+      "work": "1M RGB24 -> BT.601 grayscale pixels",
+      "vex": {
+        "category": "image",
+        "name": "RgbToGrayBench",
+        "path": "vex/image/RgbToGrayBench.vex",
+        "c23": "c23/image/rgb_to_gray.c",
+        "rust": "rust/image/rgb_to_gray.rs",
+        "ops": 1000000,
+        "work": "1M RGB24 -> BT.601 grayscale pixels",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 144.78,
+        "kernel_ms": 2.279,
+        "ns_per_op": 2.28,
+        "wall_ms": 10.4,
+        "checksum": "16447882058"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 175.78,
+        "kernel_ms": 0.249,
+        "ns_per_op": 0.25,
+        "wall_ms": 8.82,
+        "checksum": "16447882058"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 239.53,
+        "kernel_ms": 0.274,
+        "ns_per_op": 0.27,
+        "wall_ms": 8.8,
+        "checksum": "16447882058"
+      },
+      "parity": true
+    },
+    {
+      "category": "image",
+      "name": "BilinearScaleBench",
+      "ops": 1000000,
+      "work": "1M px Q8 bilinear scale (512x512 -> 1000x1000)",
+      "vex": {
+        "category": "image",
+        "name": "BilinearScaleBench",
+        "path": "vex/image/BilinearScaleBench.vex",
+        "c23": "c23/image/bilinear_scale.c",
+        "rust": "rust/image/bilinear_scale.rs",
+        "ops": 1000000,
+        "work": "1M px Q8 bilinear scale (512x512 -> 1000x1000)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 136.93,
+        "kernel_ms": 3.561,
+        "ns_per_op": 3.56,
+        "wall_ms": 11.97,
+        "checksum": "16319899117"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 158.12,
+        "kernel_ms": 3.258,
+        "ns_per_op": 3.26,
+        "wall_ms": 11.88,
+        "checksum": "16319899117"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 246.54,
+        "kernel_ms": 2.322,
+        "ns_per_op": 2.32,
+        "wall_ms": 12.82,
+        "checksum": "16319899117"
+      },
+      "parity": true
+    },
+    {
+      "category": "audio",
+      "name": "BiquadFilterBench",
+      "ops": 1000000,
+      "work": "1M f64 samples Direct Form II biquad IIR filter",
+      "vex": {
+        "category": "audio",
+        "name": "BiquadFilterBench",
+        "path": "vex/audio/BiquadFilterBench.vex",
+        "c23": "c23/audio/biquad_filter.c",
+        "rust": "rust/audio/biquad_filter.rs",
+        "ops": 1000000,
+        "work": "1M f64 samples Direct Form II biquad IIR filter",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 127.67,
+        "kernel_ms": 3.207,
+        "ns_per_op": 3.21,
+        "wall_ms": 9.06,
+        "checksum": "34962934"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 146.81,
+        "kernel_ms": 6.078,
+        "ns_per_op": 6.08,
+        "wall_ms": 13.08,
+        "checksum": "34962934"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 215.65,
+        "kernel_ms": 4.856,
+        "ns_per_op": 4.86,
+        "wall_ms": 9.95,
+        "checksum": "34962934"
+      },
+      "parity": true
+    },
+    {
+      "category": "audio",
+      "name": "FftAudioBench",
+      "ops": 1013760,
+      "work": "220 x 512-pt Hann-windowed audio STFT",
+      "vex": {
+        "category": "audio",
+        "name": "FftAudioBench",
+        "path": "vex/audio/FftAudioBench.vex",
+        "c23": "c23/audio/fft_audio.c",
+        "rust": "rust/audio/fft_audio.rs",
+        "ops": 1013760,
+        "work": "220 x 512-pt Hann-windowed audio STFT",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 267.36,
+        "kernel_ms": 1.653,
+        "ns_per_op": 1.63,
+        "wall_ms": 10.52,
+        "checksum": "2534940"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 153.99,
+        "kernel_ms": 1.057,
+        "ns_per_op": 1.04,
+        "wall_ms": 10.23,
+        "checksum": "2534940"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 232.29,
+        "kernel_ms": 1.168,
+        "ns_per_op": 1.15,
+        "wall_ms": 12.8,
+        "checksum": "2534940"
+      },
+      "parity": true
+    },
+    {
+      "category": "geo",
+      "name": "PointInPolyBench",
+      "ops": 1000000,
+      "work": "1M 2D point-in-polygon tests (16-vert star)",
+      "vex": {
+        "category": "geo",
+        "name": "PointInPolyBench",
+        "path": "vex/geo/PointInPolyBench.vex",
+        "c23": "c23/geo/point_in_poly.c",
+        "rust": "rust/geo/point_in_poly.rs",
+        "ops": 1000000,
+        "work": "1M 2D point-in-polygon tests (16-vert star)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 124.81,
+        "kernel_ms": 27.27,
+        "ns_per_op": 27.27,
+        "wall_ms": 32.64,
+        "checksum": "379874040668"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 106.71,
+        "kernel_ms": 15.276,
+        "ns_per_op": 15.28,
+        "wall_ms": 22.25,
+        "checksum": "379874040668"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 213.3,
+        "kernel_ms": 11.666,
+        "ns_per_op": 11.67,
+        "wall_ms": 16.43,
+        "checksum": "379874040668"
+      },
+      "parity": true
+    },
+    {
+      "category": "geo",
+      "name": "BvhIntersectBench",
+      "ops": 1000000,
+      "work": "1M 3D ray-AABB traversals (63-node BVH)",
+      "vex": {
+        "category": "geo",
+        "name": "BvhIntersectBench",
+        "path": "vex/geo/BvhIntersectBench.vex",
+        "c23": "c23/geo/bvh_intersect.c",
+        "rust": "rust/geo/bvh_intersect.rs",
+        "ops": 1000000,
+        "work": "1M 3D ray-AABB traversals (63-node BVH)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 127.77,
+        "kernel_ms": 51.055,
+        "ns_per_op": 51.06,
+        "wall_ms": 55.28,
+        "checksum": "1017053601749"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 143.79,
+        "kernel_ms": 25.249,
+        "ns_per_op": 25.25,
+        "wall_ms": 30.11,
+        "checksum": "1017053601749"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 223.31,
+        "kernel_ms": 22.847,
+        "ns_per_op": 22.85,
+        "wall_ms": 30.18,
+        "checksum": "1017053601749"
+      },
+      "parity": true
+    },
+    {
+      "category": "concurrent",
+      "name": "CasContentionBench",
+      "ops": 1000000,
+      "work": "4 OS threads x 250k non-unit atomic fetch-add",
+      "vex": {
+        "category": "concurrent",
+        "name": "CasContentionBench",
+        "path": "vex/concurrent/CasContentionBench.vex",
+        "c23": "c23/concurrent/cas_contention.c",
+        "rust": "rust/concurrent/cas_contention.rs",
+        "ops": 1000000,
+        "work": "4 OS threads x 250k non-unit atomic fetch-add",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 179.53,
+        "kernel_ms": 11.59,
+        "ns_per_op": 11.59,
+        "wall_ms": 21.21,
+        "checksum": "2500000"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 142.96,
+        "kernel_ms": 6.425,
+        "ns_per_op": 6.42,
+        "wall_ms": 13.74,
+        "checksum": "2500000"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 345.84,
+        "kernel_ms": 10.418,
+        "ns_per_op": 10.42,
+        "wall_ms": 21.01,
+        "checksum": "2500000"
+      },
+      "parity": true
+    },
+    {
+      "category": "concurrent",
+      "name": "SpinLockBench",
+      "ops": 200000,
+      "work": "4 OS threads x 50k FIFO ticket spinlocks",
+      "vex": {
+        "category": "concurrent",
+        "name": "SpinLockBench",
+        "path": "vex/concurrent/SpinLockBench.vex",
+        "c23": "c23/concurrent/spin_lock.c",
+        "rust": "rust/concurrent/spin_lock.rs",
+        "ops": 200000,
+        "work": "4 OS threads x 50k FIFO ticket spinlocks",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 145.28,
+        "kernel_ms": 39.462,
+        "ns_per_op": 197.31,
+        "wall_ms": 73.45,
+        "checksum": "200000"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 127.61,
+        "kernel_ms": 30.966,
+        "ns_per_op": 154.83,
+        "wall_ms": 41.5,
+        "checksum": "200000"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 392.85,
+        "kernel_ms": 33.106,
+        "ns_per_op": 165.53,
+        "wall_ms": 38.22,
+        "checksum": "200000"
+      },
+      "parity": true
+    },
+    {
+      "category": "concurrent",
+      "name": "SpscQueueBench",
+      "ops": 1000000,
+      "work": "1M msgs lock-free 8-slot SPSC ring buffer",
+      "vex": {
+        "category": "concurrent",
+        "name": "SpscQueueBench",
+        "path": "vex/concurrent/SpscQueueBench.vex",
+        "c23": "c23/concurrent/spsc_queue.c",
+        "rust": "rust/concurrent/spsc_queue.rs",
+        "ops": 1000000,
+        "work": "1M msgs lock-free 8-slot SPSC ring buffer",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 168.96,
+        "kernel_ms": 37.429,
+        "ns_per_op": 37.43,
+        "wall_ms": 42.74,
+        "checksum": "500000500000"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 163.45,
+        "kernel_ms": 37.134,
+        "ns_per_op": 37.13,
+        "wall_ms": 58.32,
+        "checksum": "500000500000"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 413.88,
+        "kernel_ms": 25.694,
+        "ns_per_op": 25.69,
+        "wall_ms": 32.39,
+        "checksum": "500000500000"
+      },
+      "parity": true
+    },
+    {
+      "category": "concurrent",
+      "name": "MpscQueueBench",
+      "ops": 1000000,
+      "work": "1M msgs 4-producer MPSC atomic fan-in",
+      "vex": {
+        "category": "concurrent",
+        "name": "MpscQueueBench",
+        "path": "vex/concurrent/MpscQueueBench.vex",
+        "c23": "c23/concurrent/mpsc_queue.c",
+        "rust": "rust/concurrent/mpsc_queue.rs",
+        "ops": 1000000,
+        "work": "1M msgs 4-producer MPSC atomic fan-in",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 162.87,
+        "kernel_ms": 93.748,
+        "ns_per_op": 93.75,
+        "wall_ms": 98.64,
+        "checksum": "125000500000"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 195.2,
+        "kernel_ms": 153.296,
+        "ns_per_op": 153.3,
+        "wall_ms": 200.55,
+        "checksum": "125000500000"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 429.29,
+        "kernel_ms": 201.154,
+        "ns_per_op": 201.15,
+        "wall_ms": 214.44,
+        "checksum": "125000500000"
+      },
+      "parity": true
+    },
+    {
+      "category": "concurrent",
+      "name": "FalseSharingBench",
+      "ops": 1000000,
+      "work": "4 OS threads x 250k adjacent-line atomic++",
+      "vex": {
+        "category": "concurrent",
+        "name": "FalseSharingBench",
+        "path": "vex/concurrent/FalseSharingBench.vex",
+        "c23": "c23/concurrent/false_sharing.c",
+        "rust": "rust/concurrent/false_sharing.rs",
+        "ops": 1000000,
+        "work": "4 OS threads x 250k adjacent-line atomic++",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 151.84,
+        "kernel_ms": 9.819,
+        "ns_per_op": 9.82,
+        "wall_ms": 18.56,
+        "checksum": "1000000"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 129.12,
+        "kernel_ms": 12.308,
+        "ns_per_op": 12.31,
+        "wall_ms": 29.1,
+        "checksum": "1000000"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 331.17,
+        "kernel_ms": 13.371,
+        "ns_per_op": 13.37,
+        "wall_ms": 31.97,
+        "checksum": "1000000"
+      },
+      "parity": true
+    },
+    {
+      "category": "concurrent",
+      "name": "BarrierSyncBench",
+      "ops": 1000000,
+      "work": "4 OS threads x 25k sense-reversing barriers",
+      "vex": {
+        "category": "concurrent",
+        "name": "BarrierSyncBench",
+        "path": "vex/concurrent/BarrierSyncBench.vex",
+        "c23": "c23/concurrent/barrier_sync.c",
+        "rust": "rust/concurrent/barrier_sync.rs",
+        "ops": 1000000,
+        "work": "4 OS threads x 25k sense-reversing barriers",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 168.2,
+        "kernel_ms": 11.085,
+        "ns_per_op": 11.08,
+        "wall_ms": 18.81,
+        "checksum": "3500000"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 141.18,
+        "kernel_ms": 10.648,
+        "ns_per_op": 10.65,
+        "wall_ms": 18.81,
+        "checksum": "3500000"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 370.88,
+        "kernel_ms": 14.097,
+        "ns_per_op": 14.1,
+        "wall_ms": 28.68,
+        "checksum": "3500000"
+      },
+      "parity": true
+    },
+    {
+      "category": "lang",
+      "name": "VirtualDispatchBench",
+      "ops": 1000000,
+      "work": "1M polymorphic vtable calls (4 subclasses)",
+      "vex": {
+        "category": "lang",
+        "name": "VirtualDispatchBench",
+        "path": "vex/lang/VirtualDispatchBench.vex",
+        "c23": "c23/lang/virtual_dispatch.c",
+        "rust": "rust/lang/virtual_dispatch.rs",
+        "ops": 1000000,
+        "work": "1M polymorphic vtable calls (4 subclasses)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 141.67,
+        "kernel_ms": 4.83,
+        "ns_per_op": 4.83,
+        "wall_ms": 14.56,
+        "checksum": "16207841402171713341"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 124.64,
+        "kernel_ms": 1.853,
+        "ns_per_op": 1.85,
+        "wall_ms": 12.09,
+        "checksum": "16207841402171713341"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 202.54,
+        "kernel_ms": 2.009,
+        "ns_per_op": 2.01,
+        "wall_ms": 11.29,
+        "checksum": "16207841402171713341"
+      },
+      "parity": true
+    },
+    {
+      "category": "lang",
+      "name": "ClosureCallBench",
+      "ops": 1000000,
+      "work": "1M indirect function-reference calls",
+      "vex": {
+        "category": "lang",
+        "name": "ClosureCallBench",
+        "path": "vex/lang/ClosureCallBench.vex",
+        "c23": "c23/lang/closure_call.c",
+        "rust": "rust/lang/closure_call.rs",
+        "ops": 1000000,
+        "work": "1M indirect function-reference calls",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 143.82,
+        "kernel_ms": 3.139,
+        "ns_per_op": 3.14,
+        "wall_ms": 11.6,
+        "checksum": "18417807547289295200"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 128.68,
+        "kernel_ms": 1.911,
+        "ns_per_op": 1.91,
+        "wall_ms": 10.96,
+        "checksum": "18417807547289295200"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 188.54,
+        "kernel_ms": 0.961,
+        "ns_per_op": 0.96,
+        "wall_ms": 9.01,
+        "checksum": "18417807547289295200"
+      },
+      "parity": true
+    },
+    {
+      "category": "lang",
+      "name": "SwitchDenseBench",
+      "ops": 1000000,
+      "work": "1M dense 16-arm contiguous switch dispatches",
+      "vex": {
+        "category": "lang",
+        "name": "SwitchDenseBench",
+        "path": "vex/lang/SwitchDenseBench.vex",
+        "c23": "c23/lang/switch_dense.c",
+        "rust": "rust/lang/switch_dense.rs",
+        "ops": 1000000,
+        "work": "1M dense 16-arm contiguous switch dispatches",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 125.5,
+        "kernel_ms": 12.765,
+        "ns_per_op": 12.77,
+        "wall_ms": 22.41,
+        "checksum": "17237079162128004984"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 140.7,
+        "kernel_ms": 8.535,
+        "ns_per_op": 8.54,
+        "wall_ms": 11.75,
+        "checksum": "17237079162128004984"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 217.71,
+        "kernel_ms": 13.23,
+        "ns_per_op": 13.23,
+        "wall_ms": 22.36,
+        "checksum": "17237079162128004984"
+      },
+      "parity": true
+    },
+    {
+      "category": "lang",
+      "name": "SwitchSparseBench",
+      "ops": 1000000,
+      "work": "1M sparse 12-arm wide-key switch dispatches",
+      "vex": {
+        "category": "lang",
+        "name": "SwitchSparseBench",
+        "path": "vex/lang/SwitchSparseBench.vex",
+        "c23": "c23/lang/switch_sparse.c",
+        "rust": "rust/lang/switch_sparse.rs",
+        "ops": 1000000,
+        "work": "1M sparse 12-arm wide-key switch dispatches",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 130.02,
+        "kernel_ms": 8.978,
+        "ns_per_op": 8.98,
+        "wall_ms": 13.3,
+        "checksum": "942680663972202611"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 137.19,
+        "kernel_ms": 16.152,
+        "ns_per_op": 16.15,
+        "wall_ms": 21.28,
+        "checksum": "942680663972202611"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 238.75,
+        "kernel_ms": 17.172,
+        "ns_per_op": 17.17,
+        "wall_ms": 23.8,
+        "checksum": "942680663972202611"
+      },
+      "parity": true
+    },
+    {
+      "category": "lang",
+      "name": "RecursionFibBench",
+      "ops": 1028457,
+      "work": "fib(28) naive recursion (1.03M call frames)",
+      "vex": {
+        "category": "lang",
+        "name": "RecursionFibBench",
+        "path": "vex/lang/RecursionFibBench.vex",
+        "c23": "c23/lang/recursion_fib.c",
+        "rust": "rust/lang/recursion_fib.rs",
+        "ops": 1028457,
+        "work": "fib(28) naive recursion (1.03M call frames)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 124.81,
+        "kernel_ms": 3.211,
+        "ns_per_op": 3.12,
+        "wall_ms": 16.07,
+        "checksum": "317811"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 161.3,
+        "kernel_ms": 1.396,
+        "ns_per_op": 1.36,
+        "wall_ms": 10.27,
+        "checksum": "317811"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 210.95,
+        "kernel_ms": 0.719,
+        "ns_per_op": 0.7,
+        "wall_ms": 8.48,
+        "checksum": "317811"
+      },
+      "parity": true
+    },
+    {
+      "category": "lang",
+      "name": "ErrorPathBench",
+      "ops": 1000000,
+      "work": "1M checked calls (90% ok / 10% error sentinel)",
+      "vex": {
+        "category": "lang",
+        "name": "ErrorPathBench",
+        "path": "vex/lang/ErrorPathBench.vex",
+        "c23": "c23/lang/error_path.c",
+        "rust": "rust/lang/error_path.rs",
+        "ops": 1000000,
+        "work": "1M checked calls (90% ok / 10% error sentinel)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 121.73,
+        "kernel_ms": 2.751,
+        "ns_per_op": 2.75,
+        "wall_ms": 13.3,
+        "checksum": "326453478161"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 143.3,
+        "kernel_ms": 1.615,
+        "ns_per_op": 1.61,
+        "wall_ms": 9.61,
+        "checksum": "326453478161"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 182.82,
+        "kernel_ms": 1.947,
+        "ns_per_op": 1.95,
+        "wall_ms": 12.28,
+        "checksum": "326453478161"
+      },
+      "parity": true
+    },
+    {
+      "category": "lang",
+      "name": "BoundsCheckBench",
+      "ops": 1000000,
+      "work": "1M u64 loads (500k checked + 500k #bounded)",
+      "vex": {
+        "category": "lang",
+        "name": "BoundsCheckBench",
+        "path": "vex/lang/BoundsCheckBench.vex",
+        "c23": "c23/lang/bounds_check.c",
+        "rust": "rust/lang/bounds_check.rs",
+        "ops": 1000000,
+        "work": "1M u64 loads (500k checked + 500k #bounded)",
+        "group": "default",
+        "status": "PASS",
+        "build_ms": 140.3,
+        "kernel_ms": 0.185,
+        "ns_per_op": 0.19,
+        "wall_ms": 9.12,
+        "checksum": "3250000500000"
+      },
+      "c23": {
+        "status": "PASS",
+        "build_ms": 130.13,
+        "kernel_ms": 0.114,
+        "ns_per_op": 0.11,
+        "wall_ms": 7.16,
+        "checksum": "3250000500000"
+      },
+      "rust": {
+        "status": "PASS",
+        "build_ms": 166.08,
+        "kernel_ms": 0.145,
+        "ns_per_op": 0.14,
+        "wall_ms": 8.54,
+        "checksum": "3250000500000"
+      },
+      "parity": true
+    }
+  ]
+}
