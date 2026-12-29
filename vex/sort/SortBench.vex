@@ -1,0 +1,126 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.sort
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * 4-pass LSD 256-bucket radix sort benchmark over 1,000,000 unsigned 32-bit
+ * integers using `#bounded` slice views.
+ *
+ * Scope and Limitations:
+ * - Sorts 1,000,000 deterministic pseudo-random `u32` keys in 4 byte passes,
+ *   verifies full non-decreasing order, and prints elapsed nanoseconds plus
+ *   sample checksum.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/sort_bench bench/vex/sort/SortBench.vex
+ * ```
+ */
+class SortBench {
+    /**
+     * Runs one 8-bit LSD radix pass from `src` into `dst` using a 256-entry histogram.
+     *
+     * @param src    bounded source key slice
+     * @param dst    bounded destination key slice
+     * @param counts bounded 256-entry count/prefix buffer
+     * @param n      element count
+     * @param shift  bit shift (`0`, `8`, `16`, or `24`)
+     */
+    fn radixPass(#bounded u32[] src, u32[] dst, u32[] counts, u32 n, u32 shift) {
+        if (shift >= 32 || counts.len < 256 || dst.len < n) return;
+        for (u32 b : [0, 256]) {
+            counts[b] = 0;
+        }
+        for (u32 i : [0, n]) {
+            u32 bucket = (src[i] >> shift) & 255;
+            if (bucket < counts.len) {
+                counts[bucket] = counts[bucket] + 1;
+            }
+        }
+        u32 sum = 0;
+        for (u32 b : [0, 256]) {
+            u32 c = counts[b];
+            counts[b] = sum;
+            sum = sum + c;
+        }
+        for (u32 i : [0, n]) {
+            u32 v = src[i];
+            u32 bucket = (v >> shift) & 255;
+            if (bucket < counts.len) {
+                u32 pos = counts[bucket];
+                if (pos < dst.len) {
+                    dst[pos] = v;
+                }
+                counts[bucket] = pos + 1;
+            }
+        }
+    }
+
+    /**
+     * Sorts 1,000,000 `u32` keys and verifies monotonic sorted output.
+     *
+     * @return 0 on sorted verification pass, 1 on mismatch
+     */
+    i32 main() {
+        u32 n = 1000000;
+        array<u32> a = Array(n);
+        array<u32> b = Array(n);
+        array<u32> counts = Array(256);
+
+        u32 x = 2463534242;
+        for (u32 i : [0, n]) {
+            x = (x ^ (x << 13)) & 4294967295;
+            x = (x ^ (x >> 17)) & 4294967295;
+            x = (x ^ (x << 5)) & 4294967295;
+            a[i] = x;
+        }
+
+        u32[] aV = a[0, n];
+        u32[] bV = b[0, n];
+        u32[] cV = counts[0, 256];
+        u64 t0 = System.monotonicNanos();
+        if (n <= aV.len && n <= bV.len && 256 <= cV.len) {
+            SortBench.radixPass(aV, bV, cV, n, 0);
+            SortBench.radixPass(bV, aV, cV, n, 8);
+            SortBench.radixPass(aV, bV, cV, n, 16);
+            SortBench.radixPass(bV, aV, cV, n, 24);
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        bool sorted = true;
+        for (u32 i : [1, n]) {
+            if (a[i] < a[i - 1]) {
+                sorted = false;
+                break;
+            }
+        }
+        u64 check = (u64) a[0] + (u64) a[500000] + (u64) a[999999];
+        deconstruct(a);
+        deconstruct(b);
+        deconstruct(counts);
+
+        Console.println(elapsedNs);
+        Console.println(check);
+        return sorted ? 0 : 1;
+    }
+}

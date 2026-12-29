@@ -1,0 +1,121 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.crypto
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * FIPS 180-4 SHA-256 block compression benchmark hashing 1,000,000 bytes
+ * (15,625 x 64-byte blocks) through the full 64-round compression function.
+ *
+ * Scope and Limitations:
+ * - Uses natural `u32` arithmetic and right-rotations without manual 32-bit
+ *   masking, making it a live diagnostic for 32-bit register truncation and
+ *   ARM64 `ror` instruction folding.
+ * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/sha256_bench bench/vex/crypto/Sha256Bench.vex
+ * ```
+ */
+class Sha256Bench {
+    /**
+     * Rotates a 32-bit word right by `r` bits.
+     *
+     * @param x Input word
+     * @param r Rotation distance in `[1, 31]`
+     * @return Rotated 32-bit word
+     */
+    u32 rotr(u32 x, u32 r) {
+        u32 s = r & 31;
+        u32 inv = (32 - s) & 31;
+        return (x >> s) | (x << inv);
+    }
+
+    /**
+     * Compresses 15,625 SHA-256 blocks (1,000,000 bytes) and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 blocks = 15625;
+        array<u32> k = Array(64);
+        array<u32> w = Array(64);
+        if (k.len < 64 || w.len < 64) return 1;
+
+        k[0] = 0x428a2f98; k[1] = 0x71374491; k[2] = 0xb5c0fbcf; k[3] = 0xe9b5dba5;
+        k[4] = 0x3956c25b; k[5] = 0x59f111f1; k[6] = 0x923f82a4; k[7] = 0xab1c5ed5;
+        k[8] = 0xd807aa98; k[9] = 0x12835b01; k[10] = 0x243185be; k[11] = 0x550c7dc3;
+        k[12] = 0x72be5d74; k[13] = 0x80deb1fe; k[14] = 0x9bdc06a7; k[15] = 0xc19bf174;
+        k[16] = 0xe49b69c1; k[17] = 0xefbe4786; k[18] = 0x0fc19dc6; k[19] = 0x240ca1cc;
+        k[20] = 0x2de92c6f; k[21] = 0x4a7484aa; k[22] = 0x5cb0a9dc; k[23] = 0x76f988da;
+        k[24] = 0x983e5152; k[25] = 0xa831c66d; k[26] = 0xb00327c8; k[27] = 0xbf597fc7;
+        k[28] = 0xc6e00bf3; k[29] = 0xd5a79147; k[30] = 0x06ca6351; k[31] = 0x14292967;
+        k[32] = 0x27b70a85; k[33] = 0x2e1b2138; k[34] = 0x4d2c6dfc; k[35] = 0x53380d13;
+        k[36] = 0x650a7354; k[37] = 0x766a0abb; k[38] = 0x81c2c92e; k[39] = 0x92722c85;
+        k[40] = 0xa2bfe8a1; k[41] = 0xa81a664b; k[42] = 0xc24b8b70; k[43] = 0xc76c51a3;
+        k[44] = 0xd192e819; k[45] = 0xd6990624; k[46] = 0xf40e3585; k[47] = 0x106aa070;
+        k[48] = 0x19a4c116; k[49] = 0x1e376c08; k[50] = 0x2748774c; k[51] = 0x34b0bcb5;
+        k[52] = 0x391c0cb3; k[53] = 0x4ed8aa4a; k[54] = 0x5b9cca4f; k[55] = 0x682e6ff3;
+        k[56] = 0x748f82ee; k[57] = 0x78a5636f; k[58] = 0x84c87814; k[59] = 0x8cc70208;
+        k[60] = 0x90befffa; k[61] = 0xa4506ceb; k[62] = 0xbef9a3f7; k[63] = 0xc67178f2;
+
+        u32 h0 = 0x6a09e667; u32 h1 = 0xbb67ae85; u32 h2 = 0x3c6ef372; u32 h3 = 0xa54ff53a;
+        u32 h4 = 0x510e527f; u32 h5 = 0x9b05688c; u32 h6 = 0x1f83d9ab; u32 h7 = 0x5be0cd19;
+
+        u64 t0 = System.monotonicNanos();
+        for (u32 blk : [0, blocks]) {
+            for (u32 i : [0, 16]) {
+                w[i] = blk * 16 + i + h0;
+            }
+            for (u32 i : [16, 64]) {
+                u32 w15 = w[i - 15];
+                u32 w2 = w[i - 2];
+                u32 s0 = rotr(w15, 7) ^ rotr(w15, 18) ^ (w15 >> 3);
+                u32 s1 = rotr(w2, 17) ^ rotr(w2, 19) ^ (w2 >> 10);
+                w[i] = w[i - 16] + s0 + w[i - 7] + s1;
+            }
+            u32 a = h0; u32 b = h1; u32 c = h2; u32 d = h3;
+            u32 e = h4; u32 f = h5; u32 g = h6; u32 h = h7;
+            for (u32 i : [0, 64]) {
+                u32 s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+                u32 ch = (e & f) ^ ((~e) & g);
+                u32 temp1 = h + s1 + ch + k[i] + w[i];
+                u32 s0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+                u32 maj = (a & b) ^ (a & c) ^ (b & c);
+                u32 temp2 = s0 + maj;
+                h = g; g = f; f = e; e = d + temp1;
+                d = c; c = b; b = a; a = temp1 + temp2;
+            }
+            h0 = h0 + a; h1 = h1 + b; h2 = h2 + c; h3 = h3 + d;
+            h4 = h4 + e; h5 = h5 + f; h6 = h6 + g; h7 = h7 + h;
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        u64 check = ((u64) (h0 ^ h2 ^ h4 ^ h6) << 32) | (u64) (h1 ^ h3 ^ h5 ^ h7);
+        deconstruct(k);
+        deconstruct(w);
+        Console.println(elapsedNs);
+        Console.println(check);
+        return 0;
+    }
+}

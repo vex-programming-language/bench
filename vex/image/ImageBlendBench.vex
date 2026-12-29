@@ -1,0 +1,107 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.image
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * 1-megapixel (1,000,000 RGBA8 pixels) alpha-over image compositing and luma
+ * accumulation benchmark.
+ *
+ * Scope and Limitations:
+ * - Packs pixels as `u32` (`0xAABBGGRR`) in flat `array<u32>` buffers and blends
+ *   1,000,000 pixels in a `#bounded` hot loop.
+ * - Prints elapsed nanoseconds and summed luma checksum for `tests/run_bench.py`.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/image_blend bench/vex/image/ImageBlendBench.vex
+ * ```
+ */
+class ImageBlendBench {
+    /**
+     * Blends `n` RGBA8 pixels (`fg` over `bg`) into `out` and sums integer luma.
+     *
+     * @param fg  bounded foreground RGBA8 slice
+     * @param bg  bounded background RGBA8 slice
+     * @param out bounded output RGBA8 slice
+     * @param n   pixel count (`n <= fg.len && n <= bg.len && n <= out.len`)
+     * @return summed 8-bit luma across all blended pixels
+     */
+    u64 blendPixels(#bounded u32[] fg, #bounded u32[] bg, #bounded u32[] out, u32 n) {
+        u64 lumaSum = 0;
+        for (u32 i : [0, n]) {
+            u32 f = fg[i];
+            u32 b = bg[i];
+            u32 a = (f >> 24) & 255;
+            u32 invA = 255 - a;
+            u32 fr = f & 255;
+            u32 fgC = (f >> 8) & 255;
+            u32 fb = (f >> 16) & 255;
+            u32 br = b & 255;
+            u32 bgC = (b >> 8) & 255;
+            u32 bb = (b >> 16) & 255;
+            u32 r = (fr * a + br * invA) >> 8;
+            u32 g = (fgC * a + bgC * invA) >> 8;
+            u32 bl = (fb * a + bb * invA) >> 8;
+            out[i] = r | (g << 8) | (bl << 16) | (255 << 24);
+            lumaSum = lumaSum + (u64) ((r * 77 + g * 150 + bl * 29) >> 8);
+        }
+        return lumaSum;
+    }
+
+    /**
+     * Runs 1,000,000 RGBA8 pixel blends and prints elapsed nanoseconds and luma sum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 n = 1000000;
+        array<u32> fg = Array(n);
+        array<u32> bg = Array(n);
+        array<u32> out = Array(n);
+        for (u32 i : [0, n]) {
+            u32 r = (i * 5) & 255;
+            u32 g = (i * 11 + 17) & 255;
+            u32 bl = (i * 19 + 31) & 255;
+            u32 a = (i * 7 + 64) & 255;
+            fg[i] = r | (g << 8) | (bl << 16) | (a << 24);
+            bg[i] = ((255 - r) & 255) | (((255 - g) & 255) << 8) | (((255 - bl) & 255) << 16) | (255 << 24);
+        }
+
+        u32[] fgV = fg[0, n];
+        u32[] bgV = bg[0, n];
+        u32[] outV = out[0, n];
+        u64 t0 = System.monotonicNanos();
+        u64 check = 0;
+        if (n <= fgV.len && n <= bgV.len && n <= outV.len) {
+            check = ImageBlendBench.blendPixels(fgV, bgV, outV, n);
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        Console.println(elapsedNs);
+        Console.println(check);
+        deconstruct(fg);
+        deconstruct(bg);
+        deconstruct(out);
+        return 0;
+    }
+}

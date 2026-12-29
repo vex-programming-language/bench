@@ -1,0 +1,82 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.parse
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * ASCII decimal string-to-integer parser benchmark parsing 1,000,000
+ * 10-digit decimal numbers into `u64` values.
+ *
+ * Scope and Limitations:
+ * - Pre-populates a 10,000-byte table of 1,000 10-digit ASCII numbers and
+ *   parses 1,000,000 numbers (1,000 passes x 1,000 entries) from L1 cache.
+ * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/str_to_int bench/vex/parse/StrToIntBench.vex
+ * ```
+ */
+class StrToIntBench {
+    /**
+     * Parses 1,000,000 10-digit ASCII decimal strings to `u64` and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 entries = 1000;
+        u32 stride = 10;
+        u32 bufLen = entries * stride;
+        array<u8> buf = Array(bufLen);
+        if (buf.len < bufLen) return 1;
+
+        for (u32 e : [0, entries]) {
+            u32 base = e * stride;
+            for (u32 d : [0, stride]) {
+                if (base + d < bufLen) {
+                    buf[base + d] = (u8) (48 + ((e * 7 + d * 3 + 1) % 10));
+                }
+            }
+        }
+
+        u64 t0 = System.monotonicNanos();
+        u64 acc = 0;
+        for (u32 pass : [0, 1000]) {
+            for (u32 e : [0, entries]) {
+                u32 base = e * stride;
+                u64 val = 0;
+                for (u32 d : [0, stride]) {
+                    if (base + d < bufLen) {
+                        val = val * 10 + (u64) (buf[base + d] - 48);
+                    }
+                }
+                acc = acc + (val ^ (u64) pass);
+            }
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        deconstruct(buf);
+        Console.println(elapsedNs);
+        Console.println(acc);
+        return 0;
+    }
+}

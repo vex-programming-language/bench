@@ -1,0 +1,100 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.discrete
+
+#import vex.lang.Console
+#import vex.lang.Discrete
+#import vex.lang.System
+
+
+/**
+ * `#discrete` 3x3 box-blur stencil benchmark filtering 1,000,000 pixels
+ * (`1000 x 1000`) in single precision.
+ *
+ * Scope and Limitations:
+ * - Interior pixels average their 9-pixel 3x3 neighborhood; border pixels copy
+ *   their source value directly to keep indexing branch-minimal and deterministic.
+ * - Prints elapsed nanoseconds and integer-quantized checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/discrete_blur bench/vex/discrete/DiscreteBlurBench.vex
+ * ```
+ */
+class DiscreteBlurBench {
+    /**
+     * Computes a 3x3 box-blur output pixel for `gid` on a `width x width` image.
+     *
+     * @param gid   global pixel index
+     * @param src   input grayscale image buffer
+     * @param dst   destination blurred image buffer
+     * @param width image width and height
+     */
+    #discrete
+    fn blurKernel(u32 gid, f32[] src, f32[] dst, u32 width) {
+        if (width == 0) return;
+        if (gid < src.len && gid < dst.len) {
+            u32 x = gid % width;
+            u32 y = gid / width;
+            if (x == 0 || y == 0 || x + 1 >= width || y + 1 >= width) {
+                dst[gid] = src[gid];
+            } else {
+                u32 up = gid - width;
+                u32 dn = gid + width;
+                if (up >= 1 && up + 1 < src.len && gid >= 1 && gid + 1 < src.len && dn >= 1 && dn + 1 < src.len) {
+                    f32 sum = src[up - 1] + src[up] + src[up + 1]
+                        + src[gid - 1] + src[gid] + src[gid + 1]
+                        + src[dn - 1] + src[dn] + src[dn + 1];
+                    dst[gid] = sum * 0.125f;
+                }
+            }
+        }
+    }
+
+    /**
+     * Runs 1,000,000-pixel `#discrete` 3x3 box blur and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 width = 1000;
+        u32 count = width * width;
+        array<f32> src = Array(count);
+        array<f32> dst = Array(count);
+        for (u32 i : [0, count]) {
+            src[i] = (f32) ((i * 19 + 3) & 255) * 0.00390625f;
+            dst[i] = 0.0f;
+        }
+
+        u64 t0 = System.monotonicNanos();
+        Discrete.run(DiscreteBlurBench::blurKernel, count, src, dst, width);
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        i64 checksum = 0;
+        for (u32 i : [0, count]) {
+            checksum = checksum + (i64) (dst[i] * 1000.0f);
+        }
+
+        deconstruct(src);
+        deconstruct(dst);
+        Console.println(elapsedNs);
+        Console.println(checksum);
+        return 0;
+    }
+}

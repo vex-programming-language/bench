@@ -1,0 +1,130 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.math
+
+#import vex.lang.Console
+#import vex.lang.Math
+#import vex.lang.System
+
+
+/**
+ * Radix-2 Cooley-Tukey complex FFT benchmark executing 200 forward transforms
+ * of 1,024 points (1,024,000 complex butterfly operations total).
+ *
+ * Scope and Limitations:
+ * - Performs in-place bit-reversal permutation and 10 radix-2 butterfly stages
+ *   in double precision using split real/imaginary arrays.
+ * - Prints elapsed nanoseconds and integer-quantized checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/complex_fft bench/vex/math/ComplexFftBench.vex
+ * ```
+ */
+class ComplexFftBench {
+    /**
+     * Runs 200 1024-point radix-2 FFTs (1,024,000 butterflies) and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 n = 1024;
+        array<f64> re = Array(n);
+        array<f64> im = Array(n);
+        array<f64> twRe = Array(n);
+        array<f64> twIm = Array(n);
+        if (re.len < n || im.len < n || twRe.len < n || twIm.len < n) return 1;
+
+        for (u32 i : [0, n]) {
+            f64 ang = -6.28318530717958647692d * (f64) i / (f64) n;
+            twRe[i] = Math.cos(ang);
+            twIm[i] = Math.sin(ang);
+        }
+
+        u64 t0 = System.monotonicNanos();
+        f64 acc = 0.0d;
+        for (u32 round : [0, 200]) {
+            f64 phase = (f64) (round & 15) * 0.05d;
+            for (u32 i : [0, n]) {
+                re[i] = (f64) ((i * 7 + round) & 63) * 0.03125d - 1.0d + phase;
+                im[i] = 0.0d;
+            }
+
+            u32 j = 0;
+            for (u32 i : [1, n]) {
+                u32 bit = n >> 1;
+                while ((j & bit) != 0) {
+                    j = j ^ bit;
+                    bit = bit >> 1;
+                }
+                j = j ^ bit;
+                if (i < j && j < n) {
+                    f64 tr = re[i];
+                    re[i] = re[j];
+                    re[j] = tr;
+                    f64 ti = im[i];
+                    im[i] = im[j];
+                    im[j] = ti;
+                }
+            }
+
+            u32 len = 2;
+            while (len <= n) {
+                if (len == 0) break;
+                u32 half = len >> 1;
+                u32 step = n / len;
+                u32 base = 0;
+                while (base < n) {
+                    u32 twIdx = 0;
+                    for (u32 k : [0, half]) {
+                        u32 uIdx = base + k;
+                        u32 vIdx = uIdx + half;
+                        if (uIdx < n && vIdx < n && twIdx < n) {
+                            f64 wr = twRe[twIdx];
+                            f64 wi = twIm[twIdx];
+                            f64 vr = re[vIdx] * wr - im[vIdx] * wi;
+                            f64 vi = re[vIdx] * wi + im[vIdx] * wr;
+                            f64 ur = re[uIdx];
+                            f64 ui = im[uIdx];
+                            re[uIdx] = ur + vr;
+                            im[uIdx] = ui + vi;
+                            re[vIdx] = ur - vr;
+                            im[vIdx] = ui - vi;
+                        }
+                        twIdx = twIdx + step;
+                    }
+                    base = base + len;
+                }
+                len = len << 1;
+            }
+            acc = acc + re[0] + re[17] + im[33] + re[511];
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        deconstruct(re);
+        deconstruct(im);
+        deconstruct(twRe);
+        deconstruct(twIm);
+
+        i64 check = (i64) (acc * 100.0d);
+        Console.println(elapsedNs);
+        Console.println(check);
+        return 0;
+    }
+}

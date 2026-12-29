@@ -1,0 +1,126 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.concurrent
+
+#import vex.concurrent.Thread
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Lock-free single-producer single-consumer (SPSC) 8-slot atomic ring-buffer
+ * benchmark transferring 1,000,000 `u64` messages between 2 OS threads.
+ *
+ * Scope and Limitations:
+ * - Uses acquire/release `head` and `tail` `atomic<u64>` indices over 8 atomic
+ *   payload slots to measure cross-core producer-consumer handoff throughput.
+ * - Prints elapsed nanoseconds and exact sum of all 1,000,000 received payloads.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/spsc_queue bench/vex/concurrent/SpscQueueBench.vex
+ * ```
+ */
+class SpscQueueBench {
+    private atomic<u64> head = 0;
+    private atomic<u64> tail = 0;
+    private atomic<u64> s0 = 0;
+    private atomic<u64> s1 = 0;
+    private atomic<u64> s2 = 0;
+    private atomic<u64> s3 = 0;
+    private atomic<u64> s4 = 0;
+    private atomic<u64> s5 = 0;
+    private atomic<u64> s6 = 0;
+    private atomic<u64> s7 = 0;
+    private atomic<u64> outSum = 0;
+
+    private fn writeSlot(u64 idx, u64 v) {
+        switch (idx & 7) {
+            case 0: s0 = v;
+            case 1: s1 = v;
+            case 2: s2 = v;
+            case 3: s3 = v;
+            case 4: s4 = v;
+            case 5: s5 = v;
+            case 6: s6 = v;
+            else: s7 = v;
+        }
+    }
+
+    private u64 readSlot(u64 idx) {
+        switch (idx & 7) {
+            case 0: return s0;
+            case 1: return s1;
+            case 2: return s2;
+            case 3: return s3;
+            case 4: return s4;
+            case 5: return s5;
+            case 6: return s6;
+            else: return s7;
+        }
+    }
+
+    private fn producer(any unused) {
+        for (u32 i : [0, 1000000]) {
+            u64 t = tail;
+            while (t - head >= 8) {
+            }
+            SpscQueueBench.writeSlot(t, (u64) i + 1);
+            tail = t + 1;
+        }
+    }
+
+    private fn consumer(any unused) {
+        u64 acc = 0;
+        for (u32 i : [0, 1000000]) {
+            u64 h = head;
+            while (tail == h) {
+            }
+            acc = acc + SpscQueueBench.readSlot(h);
+            head = h + 1;
+        }
+        outSum = acc;
+    }
+
+    /**
+     * Transfers 1,000,000 items through an SPSC ring buffer and prints timing plus sum.
+     *
+     * @return 0 on exact checksum, 1 on mismatch
+     */
+    i32 main() {
+        head = 0;
+        tail = 0;
+        outSum = 0;
+
+        u64 t0 = System.monotonicNanos();
+        Thread prod = Thread(SpscQueueBench::producer, null);
+        Thread cons = Thread(SpscQueueBench::consumer, null);
+        prod.join();
+        cons.join();
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        u64 total = outSum;
+        prod.close(); cons.close();
+        deconstruct(prod); deconstruct(cons);
+
+        Console.println(elapsedNs);
+        Console.println(total);
+        return total == 500000500000 ? 0 : 1;
+    }
+}

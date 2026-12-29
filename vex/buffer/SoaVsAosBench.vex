@@ -1,0 +1,100 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.buffer
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Structure-of-Arrays vs Array-of-Structures layout benchmark running 500,000
+ * SoA + 500,000 interleaved AoS 4-field `f32` weighted reductions (1M total).
+ *
+ * Scope and Limitations:
+ * - Uses exact binary fractions so `f32` sums match bit-for-bit across backends
+ *   while exposing stride-4 vs unit-stride cache and auto-vectorization gaps.
+ * - Prints elapsed nanoseconds and exact integer checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/soa_vs_aos bench/vex/buffer/SoaVsAosBench.vex
+ * ```
+ */
+class SoaVsAosBench {
+    /**
+     * Evaluates 500,000 SoA + 500,000 AoS 4-component records and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 n = 500000;
+        u32 aosLen = n * 4;
+        array<f32> sx = Array(n);
+        array<f32> sy = Array(n);
+        array<f32> sz = Array(n);
+        array<f32> sw = Array(n);
+        array<f32> aos = Array(aosLen);
+        if (sx.len < n || sy.len < n || sz.len < n || sw.len < n || aos.len < aosLen) return 1;
+
+        for (u32 i : [0, n]) {
+            f32 x = (f32) (i & 63) * 0.0625f;
+            f32 y = (f32) ((i + 7) & 63) * 0.125f;
+            f32 z = (f32) ((i + 19) & 63) * 0.25f;
+            f32 w = (f32) ((i + 31) & 63) * 0.5f;
+            sx[i] = x;
+            sy[i] = y;
+            sz[i] = z;
+            sw[i] = w;
+            u32 b = i * 4;
+            if (b + 3 < aosLen) {
+                aos[b] = x;
+                aos[b + 1] = y;
+                aos[b + 2] = z;
+                aos[b + 3] = w;
+            }
+        }
+
+        u64 t0 = System.monotonicNanos();
+        f64 soaSum = 0.0d;
+        for (u32 i : [0, n]) {
+            f32 d = sx[i] * 0.5f + sy[i] * 0.25f + sz[i] * 0.125f + sw[i] * 0.0625f;
+            soaSum = soaSum + (f64) d;
+        }
+        f64 aosSum = 0.0d;
+        for (u32 i : [0, n]) {
+            u32 b = i * 4;
+            if (b + 3 < aosLen) {
+                f32 d = aos[b] * 0.5f + aos[b + 1] * 0.25f + aos[b + 2] * 0.125f + aos[b + 3] * 0.0625f;
+                aosSum = aosSum + (f64) d;
+            }
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        deconstruct(sx);
+        deconstruct(sy);
+        deconstruct(sz);
+        deconstruct(sw);
+        deconstruct(aos);
+
+        i64 check = (i64) ((soaSum + aosSum) * 16.0d);
+        Console.println(elapsedNs);
+        Console.println(check);
+        return 0;
+    }
+}

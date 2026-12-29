@@ -1,0 +1,67 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.math
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Online statistics benchmark computing Welford mean, variance accumulator (M2),
+ * minimum, and maximum over 1,000,000 floating-point samples.
+ *
+ * Scope and Limitations:
+ * - Uses deterministic 64-bit IEEE-754 arithmetic across 1,000,000 samples.
+ * - Prints elapsed nanoseconds and integer-quantized checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/stats_bench bench/vex/math/StatsBench.vex
+ * ```
+ */
+class StatsBench {
+    /**
+     * Runs Welford's single-pass mean/variance and min/max over 1,000,000 samples.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u64 t0 = System.monotonicNanos();
+        f64 mean = 0.0d;
+        f64 m2 = 0.0d;
+        f64 minVal = 1000000.0d;
+        f64 maxVal = -1000000.0d;
+
+        for (u32 i : [0, 1000000]) {
+            f64 x = (f64) ((i * 17 + 5) & 1023) * 0.25d;
+            if (x < minVal) minVal = x;
+            if (x > maxVal) maxVal = x;
+            f64 delta = x - mean;
+            mean = mean + delta / (f64) (i + 1);
+            f64 delta2 = x - mean;
+            m2 = m2 + delta * delta2;
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        i64 check = (i64) (mean * 100.0d) + (i64) (m2 / 10000.0d) + (i64) (minVal * 100.0d) + (i64) (maxVal * 100.0d);
+        Console.println(elapsedNs);
+        Console.println(check);
+        return 0;
+    }
+}

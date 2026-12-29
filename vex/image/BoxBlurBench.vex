@@ -1,0 +1,85 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.image
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * 3x3 integer box blur stencil benchmark over a 1000x1000 grayscale `u8` image
+ * (1,000,000 pixels).
+ *
+ * Scope and Limitations:
+ * - Averages the 9-pixel 3x3 neighborhood (`sum / 9`) for every interior pixel
+ *   to stress 2D stencil memory access and integer division-by-constant lowering.
+ * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/box_blur bench/vex/image/BoxBlurBench.vex
+ * ```
+ */
+class BoxBlurBench {
+    /**
+     * Applies a 3x3 box blur to a 1000x1000 image and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 w = 1000;
+        u32 h = 1000;
+        u32 n = w * h;
+        array<u8> src = Array(n);
+        array<u8> dst = Array(n);
+        if (src.len < n || dst.len < n) return 1;
+
+        for (u32 i : [0, n]) {
+            src[i] = (u8) ((i * 73 + 19) & 255);
+            dst[i] = src[i];
+        }
+
+        u64 t0 = System.monotonicNanos();
+        for (u32 y : [1, h - 1]) {
+            u32 row = y * w;
+            u32 up = row - w;
+            u32 dn = row + w;
+            for (u32 x : [1, w - 1]) {
+                if (dn + x + 1 < n && row + x < n) {
+                    u32 sum = (u32) src[up + x - 1] + (u32) src[up + x] + (u32) src[up + x + 1]
+                        + (u32) src[row + x - 1] + (u32) src[row + x] + (u32) src[row + x + 1]
+                        + (u32) src[dn + x - 1] + (u32) src[dn + x] + (u32) src[dn + x + 1];
+                    dst[row + x] = (u8) (sum / 9);
+                }
+            }
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        u64 acc = 0;
+        for (u32 i : [0, n]) {
+            acc = acc + (u64) dst[i] * (u64) ((i & 255) + 1);
+        }
+
+        deconstruct(src);
+        deconstruct(dst);
+        Console.println(elapsedNs);
+        Console.println(acc);
+        return 0;
+    }
+}

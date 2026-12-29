@@ -1,0 +1,87 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.lang
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Bounds-check lifting benchmark executing 1,000,000 indexed `u64` array loads
+ * split 50/50 between an unproved checked slice pass and a `#bounded` lifted
+ * slice pass.
+ *
+ * Scope and Limitations:
+ * - Directly compares Vex's `#bounded` hot-loop check elimination against C23
+ *   raw pointers and Rust checked slice indexing.
+ * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/bounds_check bench/vex/lang/BoundsCheckBench.vex
+ * ```
+ */
+class BoundsCheckBench {
+    /**
+     * Sums `n` elements from a `#bounded` slice with lifted bounds checks.
+     *
+     * @param arr bounded input slice
+     * @param n   number of elements (`n <= arr.len`)
+     * @return 64-bit element sum
+     */
+    u64 sumBounded(#bounded u64[] arr, u32 n) {
+        u64 acc = 0;
+        for (u32 i : [0, n]) {
+            acc = acc + arr[i];
+        }
+        return acc;
+    }
+
+    /**
+     * Runs 1,000,000 array loads (500k checked + 500k `#bounded`) and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 n = 500000;
+        array<u64> buf = Array(n);
+        if (buf.len < n) return 1;
+        for (u32 i : [0, n]) {
+            buf[i] = (u64) i * 13 + 7;
+        }
+
+        u64 t0 = System.monotonicNanos();
+        u64 checkedSum = 0;
+        for (u32 i : [0, n]) {
+            checkedSum = checkedSum + buf[i];
+        }
+        u64 boundedSum = 0;
+        u64[] view = buf[0, n];
+        if (n <= view.len) {
+            boundedSum = BoundsCheckBench.sumBounded(view, n);
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        deconstruct(buf);
+        u64 check = checkedSum + boundedSum;
+        Console.println(elapsedNs);
+        Console.println(check);
+        return 0;
+    }
+}

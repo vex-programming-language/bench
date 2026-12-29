@@ -1,0 +1,71 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.lang
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Indirect function-value / callback call benchmark executing 1,000,000
+ * indirect calls cycling through 4 `u64(u64, u64)` function references.
+ *
+ * Scope and Limitations:
+ * - Stores 4 function references in an `array<u64(u64, u64)>` and invokes the
+ *   selected target each iteration to measure indirect `blr` call overhead.
+ * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/closure_call bench/vex/lang/ClosureCallBench.vex
+ * ```
+ */
+class ClosureCallBench {
+    private u64 fn0(u64 acc, u64 x) { return acc + x * 5 + 3; }
+    private u64 fn1(u64 acc, u64 x) { return acc ^ (x * 7 + 19); }
+    private u64 fn2(u64 acc, u64 x) { return acc * 5 + (x >> 1); }
+    private u64 fn3(u64 acc, u64 x) { return (acc ^ (acc >> 7)) + x; }
+
+    /**
+     * Executes 1,000,000 indirect function calls and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        array<u64(u64, u64)> fns = Array(4);
+        if (fns.len < 4) return 1;
+        fns[0] = ClosureCallBench::fn0;
+        fns[1] = ClosureCallBench::fn1;
+        fns[2] = ClosureCallBench::fn2;
+        fns[3] = ClosureCallBench::fn3;
+
+        u64 t0 = System.monotonicNanos();
+        u64 acc = 17;
+        for (u32 i : [0, 1000000]) {
+            u64(u64, u64) cb = fns[i & 3];
+            acc = cb(acc, (u64) i);
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        deconstruct(fns);
+        Console.println(elapsedNs);
+        Console.println(acc);
+        return 0;
+    }
+}

@@ -1,0 +1,164 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.graph
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Dijkstra single-source shortest-path benchmark over a deterministic weighted
+ * directed graph with 100,000 vertices and 1,000,000 edges (out-degree 10).
+ *
+ * Scope and Limitations:
+ * - Uses a lazy binary min-heap (`heapDist`, `heapNode`) with positive integer
+ *   edge weights in `[1, 64]`.
+ * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/dijkstra_bench bench/vex/graph/DijkstraBench.vex
+ * ```
+ */
+class DijkstraBench {
+    /**
+     * Computes shortest paths from vertex 0 over 100,000 vertices / 1,000,000 edges.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 vCount = 100000;
+        u32 deg = 10;
+        u32 eCount = vCount * deg;
+        u32 heapCap = 1200000;
+        u64 inf = 0x3FFFFFFFFFFFFFFF;
+
+        array<u32> adjDst = Array(eCount);
+        array<u32> adjW = Array(eCount);
+        array<u64> dist = Array(vCount);
+        array<u64> heapDist = Array(heapCap);
+        array<u32> heapNode = Array(heapCap);
+        if (adjDst.len < eCount || adjW.len < eCount || dist.len < vCount) return 1;
+        if (heapDist.len < heapCap || heapNode.len < heapCap) return 1;
+
+        for (u32 u : [0, vCount]) {
+            dist[u] = inf;
+            u32 base = u * deg;
+            for (u32 e : [0, deg]) {
+                u32 idx = base + e;
+                if (idx < eCount) {
+                    u64 dst = ((u64) u * 73 + (u64) e * 1009 + 31) % (u64) vCount;
+                    u32 w = ((u + e * 17) & 63) + 1;
+                    adjDst[idx] = (u32) dst;
+                    adjW[idx] = w;
+                }
+            }
+        }
+
+        u64 t0 = System.monotonicNanos();
+        dist[0] = 0;
+        heapDist[0] = 0;
+        heapNode[0] = 0;
+        u32 hSize = 1;
+
+        while (hSize > 0) {
+            u64 d = heapDist[0];
+            u32 u = heapNode[0];
+            hSize = hSize - 1;
+            if (hSize > 0 && hSize < heapCap) {
+                heapDist[0] = heapDist[hSize];
+                heapNode[0] = heapNode[hSize];
+                u32 cur = 0;
+                while (true) {
+                    u32 left = (cur << 1) + 1;
+                    if (left >= hSize || left >= heapCap) break;
+                    u32 smallest = left;
+                    u32 right = left + 1;
+                    if (right < hSize && right < heapCap) {
+                        if (heapDist[right] < heapDist[left]) smallest = right;
+                    }
+                    if (cur >= heapCap || smallest >= heapCap) break;
+                    if (heapDist[cur] <= heapDist[smallest]) break;
+                    u64 td = heapDist[cur];
+                    heapDist[cur] = heapDist[smallest];
+                    heapDist[smallest] = td;
+                    u32 tn = heapNode[cur];
+                    heapNode[cur] = heapNode[smallest];
+                    heapNode[smallest] = tn;
+                    cur = smallest;
+                }
+            }
+
+            if (u >= vCount) continue;
+            if (d > dist[u]) continue;
+
+            u32 base = u * deg;
+            for (u32 e : [0, deg]) {
+                u32 idx = base + e;
+                if (idx < eCount) {
+                    u32 v = adjDst[idx];
+                    u64 nd = d + (u64) adjW[idx];
+                    if (v < vCount) {
+                        if (nd < dist[v]) {
+                            dist[v] = nd;
+                            if (hSize < heapCap) {
+                                u32 cur = hSize;
+                                heapDist[cur] = nd;
+                                heapNode[cur] = v;
+                                hSize = hSize + 1;
+                                while (cur > 0) {
+                                    u32 parent = (cur - 1) >> 1;
+                                    if (cur >= heapCap || parent >= heapCap) break;
+                                    if (heapDist[parent] <= heapDist[cur]) break;
+                                    u64 td = heapDist[parent];
+                                    heapDist[parent] = heapDist[cur];
+                                    heapDist[cur] = td;
+                                    u32 tn = heapNode[parent];
+                                    heapNode[parent] = heapNode[cur];
+                                    heapNode[cur] = tn;
+                                    cur = parent;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        u64 reached = 0;
+        u64 acc = 0;
+        for (u32 v : [0, vCount]) {
+            if (dist[v] != inf) {
+                reached = reached + 1;
+                acc = acc + (dist[v] ^ ((u64) v * 131));
+            }
+        }
+        u64 check = acc ^ (reached * 1000003);
+
+        deconstruct(adjDst);
+        deconstruct(adjW);
+        deconstruct(dist);
+        deconstruct(heapDist);
+        deconstruct(heapNode);
+        Console.println(elapsedNs);
+        Console.println(check);
+        return 0;
+    }
+}

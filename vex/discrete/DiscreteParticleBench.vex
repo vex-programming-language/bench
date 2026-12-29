@@ -1,0 +1,108 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.discrete
+
+#import vex.lang.Console
+#import vex.lang.Discrete
+#import vex.lang.System
+
+
+/**
+ * `#discrete` particle physics benchmark integrating 1,000,000 particle updates
+ * (250,000 particles x 4 Euler steps with gravity and floor bounce) in `f32`.
+ *
+ * Scope and Limitations:
+ * - Updates structure-of-arrays position/velocity buffers (`px`, `py`, `vx`, `vy`)
+ *   via `Discrete.run` across 4 frames.
+ * - Prints elapsed nanoseconds and integer-quantized checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/discrete_particle bench/vex/discrete/DiscreteParticleBench.vex
+ * ```
+ */
+class DiscreteParticleBench {
+    /**
+     * Advances particle `gid` by timestep `dt` with gravity and floor reflection.
+     *
+     * @param gid particle index
+     * @param px  particle X positions
+     * @param py  particle Y positions
+     * @param vx  particle X velocities
+     * @param vy  particle Y velocities
+     * @param dt  integration timestep
+     */
+    #discrete
+    fn stepKernel(u32 gid, f32[] px, f32[] py, f32[] vx, f32[] vy, f32 dt) {
+        if (gid < px.len && gid < py.len && gid < vx.len && gid < vy.len) {
+            f32 nvx = vx[gid] * 0.995f;
+            f32 nvy = vy[gid] - 9.81f * dt;
+            f32 npx = px[gid] + nvx * dt;
+            f32 npy = py[gid] + nvy * dt;
+            if (npy < 0.0f) {
+                npy = 0.0f - npy;
+                nvy = (0.0f - nvy) * 0.8f;
+            }
+            px[gid] = npx;
+            py[gid] = npy;
+            vx[gid] = nvx;
+            vy[gid] = nvy;
+        }
+    }
+
+    /**
+     * Runs 4 steps over 250,000 particles (1,000,000 updates) and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 n = 250000;
+        array<f32> px = Array(n);
+        array<f32> py = Array(n);
+        array<f32> vx = Array(n);
+        array<f32> vy = Array(n);
+        for (u32 i : [0, n]) {
+            px[i] = (f32) (i & 255) * 0.1f;
+            py[i] = (f32) ((i >> 4) & 255) * 0.05f + 0.1f;
+            vx[i] = (f32) ((i * 7) & 63) * 0.05f - 1.5f;
+            vy[i] = (f32) ((i * 11) & 63) * 0.05f - 1.0f;
+        }
+
+        u64 t0 = System.monotonicNanos();
+        for (u32 step : [0, 4]) {
+            Discrete.run(DiscreteParticleBench::stepKernel, n, px, py, vx, vy, 0.016f);
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        f64 sum = 0.0d;
+        for (u32 i : [0, n]) {
+            sum = sum + (f64) px[i] + (f64) py[i];
+        }
+
+        deconstruct(px);
+        deconstruct(py);
+        deconstruct(vx);
+        deconstruct(vy);
+
+        i64 checksum = (i64) (sum * 10.0d);
+        Console.println(elapsedNs);
+        Console.println(checksum);
+        return 0;
+    }
+}

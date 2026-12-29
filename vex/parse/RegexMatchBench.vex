@@ -1,0 +1,139 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.parse
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Deterministic finite automaton (DFA) regex matcher benchmark scanning
+ * 1,000,000 bytes for `[a-zA-Z_][a-zA-Z0-9_]*` identifiers and `[0-9]+`
+ * numeric tokens.
+ *
+ * Scope and Limitations:
+ * - Runs a 3-state DFA (`0=START`, `1=IDENT`, `2=NUM`) across a 1,000,000-byte
+ *   source-like stream, counting identifier and integer token matches.
+ * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/regex_match bench/vex/parse/RegexMatchBench.vex
+ * ```
+ */
+class RegexMatchBench {
+    /**
+     * Scans 1,000,000 bytes with a 3-state lexer DFA and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 n = 1000000;
+        array<u8> buf = Array(n);
+        if (buf.len < n) return 1;
+
+        u32 p = 0;
+        while (p + 20 <= n) {
+            buf[p] = 102;
+            buf[p + 1] = 111;
+            buf[p + 2] = 111;
+            buf[p + 3] = 95;
+            buf[p + 4] = 49;
+            buf[p + 5] = 32;
+            buf[p + 6] = 61;
+            buf[p + 7] = 32;
+            buf[p + 8] = 52;
+            buf[p + 9] = 50;
+            buf[p + 10] = 57;
+            buf[p + 11] = 32;
+            buf[p + 12] = 43;
+            buf[p + 13] = 32;
+            buf[p + 14] = 98;
+            buf[p + 15] = 97;
+            buf[p + 16] = 114;
+            buf[p + 17] = 50;
+            buf[p + 18] = 59;
+            buf[p + 19] = 10;
+            p = p + 20;
+        }
+
+        u64 t0 = System.monotonicNanos();
+        u32 state = 0;
+        u64 idents = 0;
+        u64 nums = 0;
+        u64 spanSum = 0;
+        u64 curLen = 0;
+        for (u32 i : [0, n]) {
+            u8 c = buf[i];
+            bool isAlpha = (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c == 95;
+            bool isDigit = (c >= 48 && c <= 57);
+            switch (state) {
+                case 0: {
+                    if (isAlpha) {
+                        state = 1;
+                        curLen = 1;
+                    } else if (isDigit) {
+                        state = 2;
+                        curLen = 1;
+                    }
+                }
+                case 1: {
+                    if (isAlpha || isDigit) {
+                        curLen = curLen + 1;
+                    } else {
+                        idents = idents + 1;
+                        spanSum = spanSum + curLen;
+                        curLen = 0;
+                        state = 0;
+                    }
+                }
+                case 2: {
+                    if (isDigit) {
+                        curLen = curLen + 1;
+                    } else {
+                        nums = nums + 1;
+                        spanSum = spanSum + curLen;
+                        curLen = 0;
+                        if (isAlpha) {
+                            state = 1;
+                            curLen = 1;
+                        } else {
+                            state = 0;
+                        }
+                    }
+                }
+                else: state = 0;
+            }
+        }
+        if (state == 1) {
+            idents = idents + 1;
+            spanSum = spanSum + curLen;
+        } else if (state == 2) {
+            nums = nums + 1;
+            spanSum = spanSum + curLen;
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        deconstruct(buf);
+        u64 check = (idents * 10007) ^ (nums * 257) ^ spanSum;
+        Console.println(elapsedNs);
+        Console.println(check);
+        return 0;
+    }
+}

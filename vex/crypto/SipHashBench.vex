@@ -1,0 +1,95 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.crypto
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * SipHash-2-4 keyed 64-bit PRF benchmark processing 1,000,000 64-bit message
+ * words through two SipRounds per word plus four finalization rounds.
+ *
+ * Scope and Limitations:
+ * - Pure 64-bit add-rotate-xor (ARX) state machine stressing register pressure
+ *   and 64-bit `ror`/`extr` rotation folding.
+ * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/siphash_bench bench/vex/crypto/SipHashBench.vex
+ * ```
+ */
+class SipHashBench {
+    /**
+     * Rotates a 64-bit word left by `r` bits.
+     *
+     * @param x Input word
+     * @param r Rotation distance in `[1, 63]`
+     * @return Rotated 64-bit word
+     */
+    u64 rotl(u64 x, u32 r) {
+        u32 s = r & 63;
+        u32 inv = (64 - s) & 63;
+        return (x << s) | (x >> inv);
+    }
+
+    /**
+     * Processes 1,000,000 64-bit words via SipHash-2-4 and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 n = 1000000;
+        u64 k0 = 0x0706050403020100;
+        u64 k1 = 0x0F0E0D0C0B0A0908;
+
+        u64 t0 = System.monotonicNanos();
+        u64 v0 = k0 ^ 0x736F6D6570736575;
+        u64 v1 = k1 ^ 0x646F72616E646F6D;
+        u64 v2 = k0 ^ 0x6C7967656E657261;
+        u64 v3 = k1 ^ 0x7465646279746573;
+
+        for (u32 i : [0, n]) {
+            u64 m = (u64) i * 0x9E3779B97F4A7C15 + 0x517CC1B727220A95;
+            v3 = v3 ^ m;
+            for (u32 r : [0, 2]) {
+                v0 = v0 + v1; v1 = rotl(v1, 13); v1 = v1 ^ v0; v0 = rotl(v0, 32);
+                v2 = v2 + v3; v3 = rotl(v3, 16); v3 = v3 ^ v2;
+                v0 = v0 + v3; v3 = rotl(v3, 21); v3 = v3 ^ v0;
+                v2 = v2 + v1; v1 = rotl(v1, 17); v1 = v1 ^ v2; v2 = rotl(v2, 32);
+            }
+            v0 = v0 ^ m;
+        }
+
+        v2 = v2 ^ 0xFF;
+        for (u32 r : [0, 4]) {
+            v0 = v0 + v1; v1 = rotl(v1, 13); v1 = v1 ^ v0; v0 = rotl(v0, 32);
+            v2 = v2 + v3; v3 = rotl(v3, 16); v3 = v3 ^ v2;
+            v0 = v0 + v3; v3 = rotl(v3, 21); v3 = v3 ^ v0;
+            v2 = v2 + v1; v1 = rotl(v1, 17); v1 = v1 ^ v2; v2 = rotl(v2, 32);
+        }
+        u64 tag = v0 ^ v1 ^ v2 ^ v3;
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        Console.println(elapsedNs);
+        Console.println(tag);
+        return 0;
+    }
+}

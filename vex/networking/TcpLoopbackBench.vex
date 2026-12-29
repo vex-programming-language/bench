@@ -1,0 +1,129 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.networking
+
+#import vex.concurrent.Thread
+#import vex.lang.Console
+#import vex.lang.System
+#import vex.net.TcpSocket
+
+
+/**
+ * Localhost TCP loopback throughput and round-trip benchmark using public
+ * `vex.net.TcpSocket` + `vex.concurrent.Thread`.
+ *
+ * Scope and Limitations:
+ * - Binds an ephemeral `127.0.0.1` listener, spawns an echo server thread, and
+ *   streams 1,024 round-trips of 4 KiB blocks (4 MiB sent + 4 MiB echoed).
+ * - Prints elapsed nanoseconds and verified echoed byte total (`4194304`).
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/tcp_bench bench/networking/TcpLoopbackBench.vex
+ * ```
+ */
+class TcpLoopbackBench {
+    private atomic<i32> benchPort = 0;
+    private atomic<i32> serverReady = 0;
+
+    private fn echoServer(any unused) {
+        TcpSocket listener = TcpSocket.listen(0);
+        if (!listener.isOpen()) {
+            serverReady = -1;
+            return;
+        }
+        benchPort = listener.localPort();
+        serverReady = 1;
+
+        TcpSocket peer = listener.accept(5000);
+        if (peer.isOpen()) {
+            bytes frameSize = 4096;
+            array<u8> buf = Array(frameSize);
+            for (u32 i : [0, 1024]) {
+                if (!peer.recvExact(buf[0, frameSize], 0, frameSize)) break;
+                if (!peer.sendAll(buf[0, frameSize], 0, frameSize)) break;
+            }
+        }
+        peer.close();
+        listener.close();
+        deconstruct(peer);
+        deconstruct(listener);
+    }
+
+    /**
+     * Runs 1,024 sequential 4 KiB TCP echo round-trips over `127.0.0.1` and
+     * prints elapsed nanoseconds plus total verified echoed bytes (`4194304`).
+     *
+     * @return 0 on exact echo verification, 1 on socket failure
+     */
+    i32 main() {
+        benchPort = 0;
+        serverReady = 0;
+        Thread srv = Thread(TcpLoopbackBench::echoServer, null);
+
+        u32 spins = 0;
+        while (serverReady == 0 && spins < 5000) {
+            Thread.sleepMillis(1);
+            spins = spins + 1;
+        }
+        if (serverReady != 1) {
+            srv.join();
+            srv.close();
+            return 1;
+        }
+
+        i32 port = benchPort;
+        TcpSocket client = TcpSocket.connect("127.0.0.1", port, 5000);
+        if (!client.isOpen()) {
+            srv.join();
+            srv.close();
+            return 1;
+        }
+
+        bytes frameSize = 4096;
+        array<u8> tx = Array(frameSize);
+        array<u8> rx = Array(frameSize);
+        for (bytes i : [0, frameSize]) {
+            tx[i] = (u8) ((i * 13 + 5) & 255);
+        }
+
+        u64 t0 = System.monotonicNanos();
+        u64 echoed = 0;
+        for (u32 iter : [0, 1024]) {
+            if (!client.sendAll(tx[0, frameSize], 0, frameSize)) break;
+            if (!client.recvExact(rx[0, frameSize], 0, frameSize)) break;
+            if (rx[0] == tx[0] && rx[frameSize - 1] == tx[frameSize - 1]) {
+                echoed = echoed + (u64) frameSize;
+            }
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        client.close();
+        srv.join();
+        srv.close();
+        deconstruct(tx);
+        deconstruct(rx);
+        deconstruct(client);
+        deconstruct(srv);
+
+        Console.println(elapsedNs);
+        Console.println(echoed);
+        return echoed == 4194304 ? 0 : 1;
+    }
+}

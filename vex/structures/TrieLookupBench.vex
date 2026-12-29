@@ -1,0 +1,121 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.structures
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Flat 16-way prefix trie lookup benchmark executing 1,000,000 8-symbol key
+ * queries against 4,096 pre-inserted keys.
+ *
+ * Scope and Limitations:
+ * - Uses a flat node pool (`child[node * 16 + sym]`) and terminal value table
+ *   to measure cache-resident pointer-chasing traversal throughput.
+ * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/trie_lookup bench/vex/structures/TrieLookupBench.vex
+ * ```
+ */
+class TrieLookupBench {
+    /**
+     * Populates a 4,096-key trie and runs 1,000,000 key lookups.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 maxNodes = 40000;
+        u32 alpha = 16;
+        u32 childLen = maxNodes * alpha;
+        u32 keyCount = 4096;
+        u32 queries = 1000000;
+
+        array<u32> child = Array(childLen);
+        array<u32> val = Array(maxNodes);
+        if (child.len < childLen || val.len < maxNodes) return 1;
+
+        for (u32 i : [0, childLen]) child[i] = 0;
+        for (u32 i : [0, maxNodes]) val[i] = 0;
+
+        u32 nodeCount = 1;
+        for (u32 k : [0, keyCount]) {
+            u32 cur = 0;
+            u64 code = ((u64) k * 2654435761) ^ 0xA5A5A5A5;
+            for (u32 d : [0, 8]) {
+                u32 sym = (u32) ((code >> (d * 4)) & 15);
+                u32 edge = cur * alpha + sym;
+                if (edge >= childLen) break;
+                u32 nxt = child[edge];
+                if (nxt == 0) {
+                    if (nodeCount >= maxNodes) break;
+                    nxt = nodeCount;
+                    nodeCount = nodeCount + 1;
+                    child[edge] = nxt;
+                }
+                cur = nxt;
+            }
+            if (cur < maxNodes) val[cur] = k + 1;
+        }
+
+        u64 t0 = System.monotonicNanos();
+        u64 hits = 0;
+        u64 valSum = 0;
+        u64 state = 0x3C6EF372FE94F82B;
+        for (u32 q : [0, queries]) {
+            state = state * 6364136223846793005 + 1442695040888963407;
+            u32 k = (u32) ((state >> 20) & 4095);
+            u64 code = ((u64) k * 2654435761) ^ 0xA5A5A5A5;
+            if ((q & 1) == 1) code = code ^ 0x0F00;
+            u32 cur = 0;
+            u32 found = 1;
+            for (u32 d : [0, 8]) {
+                u32 sym = (u32) ((code >> (d * 4)) & 15);
+                u32 edge = cur * alpha + sym;
+                if (edge >= childLen) {
+                    found = 0;
+                    break;
+                }
+                u32 nxt = child[edge];
+                if (nxt == 0) {
+                    found = 0;
+                    break;
+                }
+                cur = nxt;
+            }
+            if (found == 1 && cur < maxNodes) {
+                u32 v = val[cur];
+                if (v != 0) {
+                    hits = hits + 1;
+                    valSum = valSum + (u64) v;
+                }
+            }
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        deconstruct(child);
+        deconstruct(val);
+        u64 check = valSum ^ (hits * 1000003) ^ (u64) nodeCount;
+        Console.println(elapsedNs);
+        Console.println(check);
+        return 0;
+    }
+}

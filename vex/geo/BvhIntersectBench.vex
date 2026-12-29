@@ -1,0 +1,153 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.geo
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * 3D AABB slab-intersection BVH traversal benchmark tracing 1,000,000 rays
+ * through a 63-node binary bounding-volume hierarchy (32 leaves).
+ *
+ * Scope and Limitations:
+ * - Uses exact power-of-two `f64` box coordinates and inverse ray directions
+ *   so slab min/max comparisons stay bit-for-bit identical across compilers.
+ * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/bvh_intersect bench/vex/geo/BvhIntersectBench.vex
+ * ```
+ */
+class BvhIntersectBench {
+    /**
+     * Traces 1,000,000 rays against a 63-node binary BVH and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 nodes = 63;
+        u32 rays = 1000000;
+        array<f64> minX = Array(nodes);
+        array<f64> maxX = Array(nodes);
+        array<f64> minY = Array(nodes);
+        array<f64> maxY = Array(nodes);
+        array<f64> minZ = Array(nodes);
+        array<f64> maxZ = Array(nodes);
+        array<u32> stack = Array(32);
+        if (minX.len < nodes || maxX.len < nodes || minY.len < nodes) return 1;
+        if (maxY.len < nodes || minZ.len < nodes || maxZ.len < nodes || stack.len < 32) return 1;
+
+        for (u32 leaf : [0, 32]) {
+            u32 idx = 31 + leaf;
+            f64 lx = (f64) (leaf & 7) * 2.0d - 8.0d;
+            f64 ly = (f64) (leaf >> 3) * 2.0d - 4.0d;
+            minX[idx] = lx;
+            maxX[idx] = lx + 1.5d;
+            minY[idx] = ly;
+            maxY[idx] = ly + 1.5d;
+            minZ[idx] = 2.0d;
+            maxZ[idx] = 4.0d;
+        }
+        u32 p = 31;
+        while (p > 0) {
+            p = p - 1;
+            u32 l = p * 2 + 1;
+            u32 r = l + 1;
+            if (r < nodes) {
+                minX[p] = minX[l] < minX[r] ? minX[l] : minX[r];
+                maxX[p] = maxX[l] > maxX[r] ? maxX[l] : maxX[r];
+                minY[p] = minY[l] < minY[r] ? minY[l] : minY[r];
+                maxY[p] = maxY[l] > maxY[r] ? maxY[l] : maxY[r];
+                minZ[p] = minZ[l] < minZ[r] ? minZ[l] : minZ[r];
+                maxZ[p] = maxZ[l] > maxZ[r] ? maxZ[l] : maxZ[r];
+            }
+        }
+
+        u64 t0 = System.monotonicNanos();
+        u64 hits = 0;
+        u64 leafSum = 0;
+        for (u32 r : [0, rays]) {
+            f64 ox = (f64) ((i32) (r & 63) - 32) * 0.25d;
+            f64 oy = (f64) ((i32) ((r >> 6) & 31) - 16) * 0.25d;
+            f64 oz = 0.0d;
+            f64 invDx = ((r & 1) == 0) ? 4.0d : -4.0d;
+            f64 invDy = ((r & 2) == 0) ? 4.0d : -4.0d;
+            f64 invDz = 1.0d;
+
+            u32 sp = 1;
+            stack[0] = 0;
+            while (sp > 0) {
+                sp = sp - 1;
+                if (sp >= 32) break;
+                u32 idx = stack[sp];
+                if (idx >= nodes) continue;
+
+                f64 tx1 = (minX[idx] - ox) * invDx;
+                f64 tx2 = (maxX[idx] - ox) * invDx;
+                f64 tmin = tx1 < tx2 ? tx1 : tx2;
+                f64 tmax = tx1 > tx2 ? tx1 : tx2;
+
+                f64 ty1 = (minY[idx] - oy) * invDy;
+                f64 ty2 = (maxY[idx] - oy) * invDy;
+                f64 tymin = ty1 < ty2 ? ty1 : ty2;
+                f64 tymax = ty1 > ty2 ? ty1 : ty2;
+                if (tymin > tmin) tmin = tymin;
+                if (tymax < tmax) tmax = tymax;
+
+                f64 tz1 = (minZ[idx] - oz) * invDz;
+                f64 tz2 = (maxZ[idx] - oz) * invDz;
+                if (tz1 > tmin) tmin = tz1;
+                if (tz2 < tmax) tmax = tz2;
+
+                if (tmax >= tmin && tmax >= 0.0d) {
+                    if (idx >= 31) {
+                        hits = hits + 1;
+                        leafSum = leafSum + (u64) (idx - 31);
+                    } else {
+                        u32 l = idx * 2 + 1;
+                        u32 rChild = l + 1;
+                        if (sp < 32) {
+                            stack[sp] = l;
+                            sp = sp + 1;
+                        }
+                        if (sp < 32) {
+                            stack[sp] = rChild;
+                            sp = sp + 1;
+                        }
+                    }
+                }
+            }
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        deconstruct(minX);
+        deconstruct(maxX);
+        deconstruct(minY);
+        deconstruct(maxY);
+        deconstruct(minZ);
+        deconstruct(maxZ);
+        deconstruct(stack);
+        u64 check = leafSum ^ (hits * 1000003);
+        Console.println(elapsedNs);
+        Console.println(check);
+        return 0;
+    }
+}

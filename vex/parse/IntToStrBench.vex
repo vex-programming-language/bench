@@ -1,0 +1,80 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.parse
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Unsigned 64-bit integer-to-ASCII decimal formatting benchmark converting
+ * 1,000,000 integers into decimal digits inside a reusable byte buffer.
+ *
+ * Scope and Limitations:
+ * - Formats each integer in reverse via `/ 10` and `% 10` into a 24-byte
+ *   scratch buffer and hashes the emitted digit bytes.
+ * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/int_to_str bench/vex/parse/IntToStrBench.vex
+ * ```
+ */
+class IntToStrBench {
+    /**
+     * Formats 1,000,000 `u64` values to decimal ASCII digits and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        array<u8> tmp = Array(24);
+        if (tmp.len < 24) return 1;
+
+        u64 t0 = System.monotonicNanos();
+        u64 acc = 0;
+        u64 state = 12345678901;
+        for (u32 i : [0, 1000000]) {
+            state = (state * 1103515245 + 12345) & 0x7FFFFFFF;
+            u64 v = state + (u64) i * 7;
+            u32 len = 0;
+            if (v == 0) {
+                tmp[0] = 48;
+                len = 1;
+            } else {
+                while (v > 0 && len < 24) {
+                    u64 q = v / 10;
+                    u64 r = v - q * 10;
+                    tmp[len] = (u8) (48 + r);
+                    len = len + 1;
+                    v = q;
+                }
+            }
+            if (len > 24) len = 24;
+            for (u32 k : [0, len]) {
+                acc = acc + (u64) tmp[k] * (u64) (k + 1);
+            }
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        deconstruct(tmp);
+        Console.println(elapsedNs);
+        Console.println(acc);
+        return 0;
+    }
+}

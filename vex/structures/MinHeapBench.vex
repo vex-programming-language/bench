@@ -1,0 +1,109 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.structures
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Binary min-heap benchmark performing 500,000 pushes followed by 500,000 pops
+ * (1,000,000 total heap operations) over a flat `u64` array.
+ *
+ * Scope and Limitations:
+ * - Uses classic 0-indexed binary heap sift-up and sift-down with deterministic
+ *   LCG keys.
+ * - Verifies monotonic non-decreasing pop order and prints timing plus checksum.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/min_heap bench/vex/structures/MinHeapBench.vex
+ * ```
+ */
+class MinHeapBench {
+    /**
+     * Executes 500,000 pushes and 500,000 pops on a binary min-heap.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 cap = 500000;
+        array<u64> heap = Array(cap);
+        if (heap.len < cap) return 1;
+
+        u64 t0 = System.monotonicNanos();
+        u32 size = 0;
+        u64 state = 0x243F6A8885A308D3;
+        for (u32 i : [0, cap]) {
+            state = state * 6364136223846793005 + 1442695040888963407;
+            u64 val = state;
+            if (size >= cap) break;
+            u32 cur = size;
+            heap[cur] = val;
+            size = size + 1;
+            while (cur > 0) {
+                u32 parent = (cur - 1) >> 1;
+                if (cur >= cap || parent >= cap) break;
+                if (heap[parent] <= heap[cur]) break;
+                u64 tmp = heap[parent];
+                heap[parent] = heap[cur];
+                heap[cur] = tmp;
+                cur = parent;
+            }
+        }
+
+        u64 acc = 0;
+        u64 prev = 0;
+        u64 ok = 1;
+        for (u32 i : [0, cap]) {
+            if (size == 0) break;
+            u64 top = heap[0];
+            if (i > 0 && top < prev) ok = 0;
+            prev = top;
+            acc = acc ^ (top + (u64) i * 131);
+            size = size - 1;
+            if (size > 0 && size < cap) {
+                heap[0] = heap[size];
+                u32 cur = 0;
+                while (true) {
+                    u32 left = (cur << 1) + 1;
+                    if (left >= size || left >= cap) break;
+                    u32 smallest = left;
+                    u32 right = left + 1;
+                    if (right < size && right < cap) {
+                        if (heap[right] < heap[left]) smallest = right;
+                    }
+                    if (cur >= cap || smallest >= cap) break;
+                    if (heap[cur] <= heap[smallest]) break;
+                    u64 tmp = heap[cur];
+                    heap[cur] = heap[smallest];
+                    heap[smallest] = tmp;
+                    cur = smallest;
+                }
+            }
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        deconstruct(heap);
+        u64 check = acc + ok;
+        Console.println(elapsedNs);
+        Console.println(check);
+        return 0;
+    }
+}

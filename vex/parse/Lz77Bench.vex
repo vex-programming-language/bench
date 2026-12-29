@@ -1,0 +1,100 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.parse
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Hash-table LZ77 match-finder benchmark scanning 1,000,000 bytes of
+ * semi-repetitive text with a 4,096-entry 3-byte hash table.
+ *
+ * Scope and Limitations:
+ * - Probes 3-byte hashes into a 4,096-slot position table, extends matching
+ *   runs up to 18 bytes within a 4,095-byte sliding window, and counts matches
+ *   and literals.
+ * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/lz77_bench bench/vex/parse/Lz77Bench.vex
+ * ```
+ */
+class Lz77Bench {
+    /**
+     * Runs LZ77 match finding over 1,000,000 bytes and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 n = 1000000;
+        array<u8> buf = Array(n);
+        array<u32> head = Array(4096);
+        if (buf.len < n || head.len < 4096) return 1;
+
+        for (u32 i : [0, n]) {
+            u32 block = i / 64;
+            u32 off = i & 63;
+            buf[i] = (u8) (65 + ((off * 3 + (block & 7)) & 31));
+        }
+        for (u32 i : [0, 4096]) head[i] = 0;
+
+        u64 t0 = System.monotonicNanos();
+        u64 matches = 0;
+        u64 matchedBytes = 0;
+        u64 literals = 0;
+        u32 i = 0;
+        while (i + 3 < n) {
+            u64 h = ((((u64) buf[i] << 8) ^ ((u64) buf[i + 1] << 4) ^ (u64) buf[i + 2]) * 2654435761) >> 20;
+            u32 slot = (u32) (h & 4095);
+            u32 prev = head[slot];
+            head[slot] = i;
+            if (prev > 0 && i > prev && (i - prev) <= 4095) {
+                u32 m = 0;
+                while (m < 18) {
+                    u32 pIdx = prev + m;
+                    u32 iIdx = i + m;
+                    if (pIdx >= n || iIdx >= n) break;
+                    if (buf[pIdx] != buf[iIdx]) break;
+                    m = m + 1;
+                }
+                if (m >= 3) {
+                    matches = matches + 1;
+                    matchedBytes = matchedBytes + (u64) m;
+                    i = i + m;
+                } else {
+                    literals = literals + 1;
+                    i = i + 1;
+                }
+            } else {
+                literals = literals + 1;
+                i = i + 1;
+            }
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        deconstruct(buf);
+        deconstruct(head);
+        u64 check = (matches * 1000003) ^ (matchedBytes * 131) ^ literals;
+        Console.println(elapsedNs);
+        Console.println(check);
+        return 0;
+    }
+}

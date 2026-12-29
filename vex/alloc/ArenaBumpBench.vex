@@ -1,0 +1,76 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.alloc
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Linear bump-allocator benchmark performing 1,000,000 aligned allocations
+ * (100 rounds x 10,000 variable-size records) inside a pre-allocated slab.
+ *
+ * Scope and Limitations:
+ * - Aligns each bump cursor to 8-byte boundaries inside a 512 KiB `u64` slab,
+ *   writes a 2-word record header, and resets the cursor each round.
+ * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/arena_bump bench/vex/alloc/ArenaBumpBench.vex
+ * ```
+ */
+class ArenaBumpBench {
+    /**
+     * Runs 1,000,000 bump-pointer allocations across 100 slab resets and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 slabWords = 65536;
+        array<u64> slab = Array(slabWords);
+        if (slab.len < slabWords) return 1;
+
+        u64 t0 = System.monotonicNanos();
+        u64 acc = 0;
+        for (u32 r : [0, 100]) {
+            u32 cursor = 0;
+            for (u32 i : [0, 10000]) {
+                u32 words = 2 + (i & 3);
+                if (cursor + words > slabWords) cursor = 0;
+                if (cursor + 1 < slabWords) {
+                    u64 tag = ((u64) r * 10000 + (u64) i) * 1315423911;
+                    slab[cursor] = tag;
+                    slab[cursor + 1] = tag ^ (u64) words;
+                }
+                cursor = cursor + words;
+            }
+            u32 limit = cursor < slabWords ? cursor : slabWords;
+            for (u32 k = 0; k < limit; k = k + 8) {
+                if (k < slab.len) acc = acc + slab[k];
+            }
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        deconstruct(slab);
+        Console.println(elapsedNs);
+        Console.println(acc);
+        return 0;
+    }
+}

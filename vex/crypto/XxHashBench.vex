@@ -1,0 +1,104 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.crypto
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * 4-stripe 64-bit XXH64-style non-cryptographic hash benchmark hashing
+ * 1,000,000 `u64` words (8 MB) through 4 parallel 64-bit accumulators.
+ *
+ * Scope and Limitations:
+ * - Stresses 64-bit multiply-rotate throughput (`rotl64`) and 4-way ILP
+ *   register allocation across 250,000 32-byte stripes.
+ * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/xxhash_bench bench/vex/crypto/XxHashBench.vex
+ * ```
+ */
+class XxHashBench {
+    /**
+     * Rotates a 64-bit word left by `r` bits.
+     *
+     * @param x Input word
+     * @param r Rotation distance in `[1, 63]`
+     * @return Rotated 64-bit word
+     */
+    u64 rotl(u64 x, u32 r) {
+        u32 s = r & 63;
+        u32 inv = (64 - s) & 63;
+        return (x << s) | (x >> inv);
+    }
+
+    /**
+     * Hashes 1,000,000 `u64` words with 4-stripe XXH64 mixing and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 n = 1000000;
+        array<u64> words = Array(n);
+        if (words.len < n) return 1;
+
+        for (u32 i : [0, n]) {
+            words[i] = (u64) i * 0x9E3779B185EBCA87 + 0xC2B2AE3D27D4EB4F;
+        }
+
+        u64 p1 = 0x9E3779B185EBCA87;
+        u64 p2 = 0xC2B2AE3D27D4EB4F;
+        u64 p3 = 0x165667B19E3779F9;
+        u64 p4 = 0x85EBCA77C2B2AE63;
+        u64 seed = 0x123456789ABCDEF0;
+
+        u64 t0 = System.monotonicNanos();
+        u64 v1 = seed + p1 + p2;
+        u64 v2 = seed + p2;
+        u64 v3 = seed;
+        u64 v4 = seed - p1;
+
+        u32 i = 0;
+        while (i + 3 < n) {
+            v1 = rotl(v1 + words[i] * p2, 31) * p1;
+            v2 = rotl(v2 + words[i + 1] * p2, 31) * p1;
+            v3 = rotl(v3 + words[i + 2] * p2, 31) * p1;
+            v4 = rotl(v4 + words[i + 3] * p2, 31) * p1;
+            i = i + 4;
+        }
+
+        u64 h = rotl(v1, 1) + rotl(v2, 7) + rotl(v3, 12) + rotl(v4, 18);
+        h = (h ^ (rotl(v1 * p2, 31) * p1)) * p1 + p4;
+        h = (h ^ (rotl(v2 * p2, 31) * p1)) * p1 + p4;
+        h = (h ^ (rotl(v3 * p2, 31) * p1)) * p1 + p4;
+        h = (h ^ (rotl(v4 * p2, 31) * p1)) * p1 + p4;
+        h = h + (u64) n * 8;
+        h = (h ^ (h >> 33)) * p2;
+        h = (h ^ (h >> 29)) * p3;
+        h = h ^ (h >> 32);
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        deconstruct(words);
+        Console.println(elapsedNs);
+        Console.println(h);
+        return 0;
+    }
+}

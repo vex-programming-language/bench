@@ -1,0 +1,75 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.crypto
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Bitwise ARX/ChaCha20-style quarter-round crypto kernel scaled to 1,000,000
+ * quarter-round operations for 32-bit rotate/xor/add ALU benchmarking.
+ *
+ * Scope and Limitations:
+ * - Runs 1,000,000 ChaCha20 quarter rounds (`a+=b; d^=a; d<<<=16; ...`) on four
+ *   32-bit state words without external crypto intrinsics.
+ * - Prints elapsed nanoseconds and 64-bit state digest for `tests/run_bench.py`.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/hash_bench bench/vex/crypto/HashBench.vex
+ * ```
+ */
+class HashBench {
+    /**
+     * Executes 1,000,000 ChaCha20 quarter rounds and prints elapsed nanoseconds
+     * plus the final 64-bit folded state.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 a = 1634760805;
+        u32 b = 857760878;
+        u32 c = 2036477234;
+        u32 d = 1797285236;
+
+        u64 t0 = System.monotonicNanos();
+        for (u32 i : [0, 1000000]) {
+            a = a + b;
+            u32 t1 = d ^ a;
+            d = (t1 << 16) | (t1 >> 16);
+            c = c + d;
+            u32 t2 = b ^ c;
+            b = (t2 << 12) | (t2 >> 20);
+            a = a + b;
+            u32 t3 = d ^ a;
+            d = (t3 << 8) | (t3 >> 24);
+            c = c + d;
+            u32 t4 = b ^ c;
+            b = (t4 << 7) | (t4 >> 25);
+            a = a ^ i;
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        u64 check = ((u64) (a ^ b) << 32) | (u64) (c ^ d);
+        Console.println(elapsedNs);
+        Console.println(check);
+        return 0;
+    }
+}

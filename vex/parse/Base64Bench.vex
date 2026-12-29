@@ -1,0 +1,117 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.parse
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * RFC 4648 Base64 encode + decode round-trip benchmark processing 999,999 raw
+ * bytes (333,333 3-byte triplets) to Base64 and back.
+ *
+ * Scope and Limitations:
+ * - Uses 64-entry encode and 256-entry decode lookup tables to stress table
+ *   lookups, bit-packing, and byte-store throughput.
+ * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/base64_bench bench/vex/parse/Base64Bench.vex
+ * ```
+ */
+class Base64Bench {
+    /**
+     * Encodes and decodes 999,999 bytes via Base64 and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 n = 999999;
+        u32 encLen = (n / 3) * 4;
+        array<u8> raw = Array(n);
+        array<u8> enc = Array(encLen);
+        array<u8> dec = Array(n);
+        array<u8> lut = Array(64);
+        array<u8> rev = Array(256);
+        if (raw.len < n || enc.len < encLen || dec.len < n || lut.len < 64 || rev.len < 256) return 1;
+
+        for (u32 i : [0, 26]) lut[i] = (u8) (65 + i);
+        for (u32 i : [0, 26]) lut[26 + i] = (u8) (97 + i);
+        for (u32 i : [0, 10]) lut[52 + i] = (u8) (48 + i);
+        lut[62] = 43;
+        lut[63] = 47;
+        for (u32 i : [0, 256]) rev[i] = 0;
+        for (u32 i : [0, 64]) {
+            u32 ch = (u32) lut[i];
+            if (ch < 256) rev[ch] = (u8) i;
+        }
+        for (u32 i : [0, n]) {
+            raw[i] = (u8) ((i * 53 + 17) & 255);
+        }
+
+        u64 t0 = System.monotonicNanos();
+        u32 r = 0;
+        u32 w = 0;
+        while (r + 2 < n && w + 3 < encLen) {
+            u32 v = ((u32) raw[r] << 16) | ((u32) raw[r + 1] << 8) | (u32) raw[r + 2];
+            enc[w] = lut[(v >> 18) & 63];
+            enc[w + 1] = lut[(v >> 12) & 63];
+            enc[w + 2] = lut[(v >> 6) & 63];
+            enc[w + 3] = lut[v & 63];
+            r = r + 3;
+            w = w + 4;
+        }
+        r = 0;
+        w = 0;
+        while (r + 3 < encLen && w + 2 < n) {
+            u32 c0 = (u32) enc[r] & 255;
+            u32 c1 = (u32) enc[r + 1] & 255;
+            u32 c2 = (u32) enc[r + 2] & 255;
+            u32 c3 = (u32) enc[r + 3] & 255;
+            u32 v = ((u32) rev[c0] << 18)
+                | ((u32) rev[c1] << 12)
+                | ((u32) rev[c2] << 6)
+                | (u32) rev[c3];
+            dec[w] = (u8) ((v >> 16) & 255);
+            dec[w + 1] = (u8) ((v >> 8) & 255);
+            dec[w + 2] = (u8) (v & 255);
+            r = r + 4;
+            w = w + 3;
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        u64 acc = 0;
+        for (u32 i : [0, n]) {
+            acc = acc + (u64) dec[i];
+        }
+        for (u32 i : [0, encLen]) {
+            acc = acc ^ ((u64) enc[i] << (i & 31));
+        }
+
+        deconstruct(raw);
+        deconstruct(enc);
+        deconstruct(dec);
+        deconstruct(lut);
+        deconstruct(rev);
+        Console.println(elapsedNs);
+        Console.println(acc);
+        return 0;
+    }
+}

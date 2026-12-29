@@ -1,0 +1,142 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.crypto
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * AES-128 block cipher round benchmark executing 10 full rounds
+ * (SubBytes, ShiftRows, MixColumns, AddRoundKey) across 62,500 16-byte blocks
+ * (1,000,000 encrypted bytes).
+ *
+ * Scope and Limitations:
+ * - Generates the FIPS 197 S-box mathematically on startup over GF(2^8) and
+ *   stresses S-box table lookups, byte permutations, and GF(2^8) `xtime`.
+ * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/aes_round bench/vex/crypto/AesRoundBench.vex
+ * ```
+ */
+class AesRoundBench {
+    /**
+     * Multiplies a byte by `x` (`0x02`) in GF(2^8) modulo `x^8 + x^4 + x^3 + x + 1`.
+     *
+     * @param a Input byte
+     * @return Product byte in GF(2^8)
+     */
+    u32 xtime(u32 a) {
+        u32 hi = (a >> 7) & 1;
+        return ((a << 1) ^ (hi * 0x1B)) & 255;
+    }
+
+    /**
+     * Rotates an 8-bit value left by `r` bits.
+     *
+     * @param x Input byte as `u32`
+     * @param r Shift amount in `[1, 7]`
+     * @return Rotated 8-bit value
+     */
+    u32 rotl8(u32 x, u32 r) {
+        u32 s = r & 7;
+        u32 inv = (8 - s) & 7;
+        return ((x << s) | (x >> inv)) & 255;
+    }
+
+    /**
+     * Runs 10 AES-128 rounds over 62,500 16-byte blocks (1M bytes) and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 blocks = 62500;
+        array<u8> sbox = Array(256);
+        array<u8> st = Array(16);
+        array<u8> tmp = Array(16);
+        array<u8> rk = Array(16);
+        if (sbox.len < 256 || st.len < 16 || tmp.len < 16 || rk.len < 16) return 1;
+
+        sbox[0] = 0x63;
+        u32 p = 1;
+        u32 q = 1;
+        for (u32 step : [0, 255]) {
+            p = (p ^ xtime(p)) & 255;
+            q = (q ^ (q << 1)) & 255;
+            q = (q ^ (q << 2)) & 255;
+            q = (q ^ (q << 4)) & 255;
+            if ((q & 0x80) != 0) q = (q ^ 0x09) & 255;
+            u32 xf = q ^ rotl8(q, 1) ^ rotl8(q, 2) ^ rotl8(q, 3) ^ rotl8(q, 4);
+            sbox[p & 255] = (u8) ((xf ^ 0x63) & 255);
+        }
+        for (u32 i : [0, 16]) {
+            st[i] = (u8) ((i * 17 + 3) & 255);
+            rk[i] = (u8) ((i * 29 + 11) & 255);
+        }
+
+        u64 t0 = System.monotonicNanos();
+        for (u32 blk : [0, blocks]) {
+            st[0] = (u8) (((u32) st[0] ^ (blk & 255)) & 255);
+            for (u32 rnd : [0, 10]) {
+                for (u32 i : [0, 16]) {
+                    tmp[i] = sbox[(u32) st[i] & 255];
+                }
+                st[0] = tmp[0]; st[1] = tmp[5]; st[2] = tmp[10]; st[3] = tmp[15];
+                st[4] = tmp[4]; st[5] = tmp[9]; st[6] = tmp[14]; st[7] = tmp[3];
+                st[8] = tmp[8]; st[9] = tmp[13]; st[10] = tmp[2]; st[11] = tmp[7];
+                st[12] = tmp[12]; st[13] = tmp[1]; st[14] = tmp[6]; st[15] = tmp[11];
+
+                if (rnd < 9) {
+                    for (u32 col : [0, 4]) {
+                        u32 c = col * 4;
+                        if (c + 3 < 16) {
+                            u32 a0 = (u32) st[c];
+                            u32 a1 = (u32) st[c + 1];
+                            u32 a2 = (u32) st[c + 2];
+                            u32 a3 = (u32) st[c + 3];
+                            u32 t = a0 ^ a1 ^ a2 ^ a3;
+                            st[c] = (u8) ((a0 ^ t ^ xtime(a0 ^ a1)) & 255);
+                            st[c + 1] = (u8) ((a1 ^ t ^ xtime(a1 ^ a2)) & 255);
+                            st[c + 2] = (u8) ((a2 ^ t ^ xtime(a2 ^ a3)) & 255);
+                            st[c + 3] = (u8) ((a3 ^ t ^ xtime(a3 ^ a0)) & 255);
+                        }
+                    }
+                }
+                for (u32 i : [0, 16]) {
+                    st[i] = (u8) (((u32) st[i] ^ (u32) rk[i] ^ rnd) & 255);
+                }
+            }
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        u64 check = 0;
+        for (u32 i : [0, 16]) {
+            check = (check * 257) ^ (u64) st[i];
+        }
+        deconstruct(sbox);
+        deconstruct(st);
+        deconstruct(tmp);
+        deconstruct(rk);
+        Console.println(elapsedNs);
+        Console.println(check);
+        return 0;
+    }
+}

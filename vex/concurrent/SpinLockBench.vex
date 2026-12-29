@@ -1,0 +1,83 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.concurrent
+
+#import vex.concurrent.Thread
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * 4-thread FIFO ticket spinlock contention benchmark executing 200,000
+ * lock-work-unlock critical sections (`50,000` per thread) protecting a shared
+ * counter.
+ *
+ * Scope and Limitations:
+ * - Uses two `atomic<u64>` ticket counters (`nextTicket`, `serving`) matching
+ *   `vex.re.SpinLock` semantics to measure spin-wait and lock handoff latency.
+ * - Prints elapsed nanoseconds and exact protected counter total (`200,000`).
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/spin_lock bench/vex/concurrent/SpinLockBench.vex
+ * ```
+ */
+class SpinLockBench {
+    private atomic<u64> nextTicket = 0;
+    private atomic<u64> serving = 0;
+    private atomic<u64> protectedCount = 0;
+
+    private fn worker(any unused) {
+        for (u32 i : [0, 50000]) {
+            u64 ticket = nextTicket++;
+            while (serving != ticket) {
+            }
+            u64 cur = protectedCount;
+            protectedCount = cur + 1;
+            serving++;
+        }
+    }
+
+    /**
+     * Spawns 4 threads contending on a FIFO ticket spinlock and prints timing plus total.
+     *
+     * @return 0 on exact protected sum, 1 on race mismatch
+     */
+    i32 main() {
+        nextTicket = 0;
+        serving = 0;
+        protectedCount = 0;
+
+        u64 t0 = System.monotonicNanos();
+        Thread t1 = Thread(SpinLockBench::worker, null);
+        Thread t2 = Thread(SpinLockBench::worker, null);
+        Thread t3 = Thread(SpinLockBench::worker, null);
+        Thread t4 = Thread(SpinLockBench::worker, null);
+        t1.join(); t2.join(); t3.join(); t4.join();
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        u64 total = protectedCount;
+        t1.close(); t2.close(); t3.close(); t4.close();
+        deconstruct(t1); deconstruct(t2); deconstruct(t3); deconstruct(t4);
+
+        Console.println(elapsedNs);
+        Console.println(total);
+        return total == 200000 ? 0 : 1;
+    }
+}

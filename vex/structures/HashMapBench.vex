@@ -1,0 +1,109 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.structures
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Open-addressing hash table benchmark measuring 1,000,000 total operations
+ * (500,000 inserts + 500,000 lookups) over a 1,048,576-slot flat table.
+ *
+ * Scope and Limitations:
+ * - Uses linear probing with Fibonacci hash mixing across power-of-two capacity
+ *   (`1048576` slots, ~47.7% load factor) for deterministic cache-miss stress.
+ * - Prints elapsed nanoseconds and summed lookup values for `tests/run_bench.py`.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/hashmap_bench bench/vex/structures/HashMapBench.vex
+ * ```
+ */
+class HashMapBench {
+    /**
+     * Inserts 500,000 key/value pairs and looks up 500,000 keys (1M total ops).
+     *
+     * @param keys bounded key table (`len == cap`)
+     * @param vals bounded value table (`len == cap`)
+     * @param mask power-of-two capacity minus one
+     * @return sum of all looked-up values
+     */
+    u64 runTable(u64[] keys, u64[] vals, u32 mask) {
+        if (keys.len == 0 || vals.len == 0) return 0;
+        for (u32 i : [0, 500000]) {
+            u64 k = (u64) i * 2654435761 + 1;
+            u64 v = (u64) i * 17 + 3;
+            u32 idx = (u32) ((k ^ (k >> 16)) & (u64) mask);
+            while (idx < keys.len && keys[idx] != 0 && keys[idx] != k) {
+                idx = (idx + 1) & mask;
+            }
+            if (idx < keys.len && idx < vals.len) {
+                keys[idx] = k;
+                vals[idx] = v;
+            }
+        }
+        u64 foundSum = 0;
+        for (u32 i : [0, 500000]) {
+            u64 k = (u64) i * 2654435761 + 1;
+            u32 idx = (u32) ((k ^ (k >> 16)) & (u64) mask);
+            while (idx < keys.len && keys[idx] != 0) {
+                if (keys[idx] == k) {
+                    if (idx < vals.len) {
+                        foundSum = foundSum + vals[idx];
+                    }
+                    break;
+                }
+                idx = (idx + 1) & mask;
+            }
+        }
+        return foundSum;
+    }
+
+    /**
+     * Allocates the 1M-slot table and times 500k inserts + 500k lookups.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 cap = 1048576;
+        u32 mask = cap - 1;
+        array<u64> keys = Array(cap);
+        array<u64> vals = Array(cap);
+        for (u32 i : [0, cap]) {
+            keys[i] = 0;
+            vals[i] = 0;
+        }
+
+        u64[] keysV = keys[0, cap];
+        u64[] valsV = vals[0, cap];
+        u64 t0 = System.monotonicNanos();
+        u64 check = 0;
+        if (cap <= keysV.len && cap <= valsV.len) {
+            check = HashMapBench.runTable(keysV, valsV, mask);
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        Console.println(elapsedNs);
+        Console.println(check);
+        deconstruct(keys);
+        deconstruct(vals);
+        return 0;
+    }
+}

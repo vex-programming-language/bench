@@ -1,0 +1,88 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.structures
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Binary search benchmark executing 1,000,000 lower-bound lookups against a
+ * sorted 262,144-element `u64` array.
+ *
+ * Scope and Limitations:
+ * - Queries a deterministic mix of present and absent keys to stress branch
+ *   prediction, conditional select (`csel`) lowering, and L2/L3 cache latency.
+ * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/binary_search bench/vex/structures/BinarySearchBench.vex
+ * ```
+ */
+class BinarySearchBench {
+    /**
+     * Runs 1,000,000 binary searches and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 m = 262144;
+        u32 queries = 1000000;
+        array<u64> arr = Array(m);
+        if (arr.len < m) return 1;
+
+        for (u32 i : [0, m]) {
+            arr[i] = (u64) i * 3 + (u64) (i & 1);
+        }
+
+        u64 t0 = System.monotonicNanos();
+        u64 hits = 0;
+        u64 idxSum = 0;
+        u64 state = 0x123456789ABCDEF1;
+        for (u32 q : [0, queries]) {
+            state = state * 6364136223846793005 + 1442695040888963407;
+            u64 target = (state >> 16) % ((u64) m * 3);
+            u32 lo = 0;
+            u32 hi = m;
+            while (lo < hi) {
+                u32 mid = lo + ((hi - lo) >> 1);
+                if (mid >= m) break;
+                if (arr[mid] < target) {
+                    lo = mid + 1;
+                } else {
+                    hi = mid;
+                }
+            }
+            if (lo < m) {
+                if (arr[lo] == target) {
+                    hits = hits + 1;
+                    idxSum = idxSum + (u64) lo;
+                }
+            }
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        deconstruct(arr);
+        u64 check = idxSum ^ (hits * 1000003);
+        Console.println(elapsedNs);
+        Console.println(check);
+        return 0;
+    }
+}

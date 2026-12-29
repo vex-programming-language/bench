@@ -1,0 +1,90 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.cpu
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * CPU benchmark measuring `#bounded` hot-loop array summation (zero in-loop
+ * bounds checks) paired with `vec4<f32>` SIMD lane accumulation.
+ *
+ * Scope and Limitations:
+ * - Single-threaded CPU benchmark; verifies `#bounded` loop lifting (`n <= arr.len`)
+ *   under `-O2`.
+ * - Prints elapsed nanoseconds and checksum for `bench/run_bench.py`.
+ *
+ * Example:
+ * ```vex
+ * vexc build -O2 -o /tmp/bounded_sum bench/cpu/BoundedSumBench.vex
+ * ```
+ */
+class BoundedSumBench {
+    /**
+     * Sums `n` elements of a `#bounded` slice with zero per-iteration bounds checks.
+     *
+     * @param arr bounded input slice
+     * @param n   number of elements to accumulate (`n <= arr.len`)
+     * @return 64-bit integer sum of `arr[0..n)`
+     */
+    i64 sumBounded(#bounded i32[] arr, u32 n) {
+        i64 total = 0;
+        for (u32 i : [0, n]) {
+            total = total + (i64) arr[i];
+        }
+        return total;
+    }
+
+    /**
+     * Runs 256 passes over a 65,536-element `#bounded` array (16.7M loads) and
+     * 2,000,000 `vec4<f32>` SIMD accumulations, printing elapsed time and checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 n = 65536;
+        array<i32> buf = Array(n);
+        for (u32 i : [0, n]) {
+            buf[i] = (i32) ((i * 7 + 3) & 1023);
+        }
+
+        u64 t0 = System.monotonicNanos();
+        i64 acc = 0;
+        i32[] bufView = buf[0, n];
+        if (n <= bufView.len) {
+            for (u32 rep : [0, 256]) {
+                acc = acc + BoundedSumBench.sumBounded(bufView, n);
+            }
+        }
+
+        vec4<f32> v = Vec4(0.0f, 0.0f, 0.0f, 0.0f);
+        vec4<f32> step = Vec4(0.25f, 0.5f, 0.75f, 1.0f);
+        for (u32 j : [0, 2000000]) {
+            v = v + step;
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        i64 vecSum = (i64) v[0] + (i64) v[1] + (i64) v[2] + (i64) v[3];
+        Console.println(elapsedNs);
+        Console.println(acc + vecSum);
+        deconstruct(buf);
+        return 0;
+    }
+}

@@ -1,0 +1,59 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.math
+
+#import vex.lang.Console
+#import vex.lang.Math
+#import vex.lang.System
+
+
+/**
+ * Square-root throughput benchmark evaluating 1,000,000 `Math.sqrt` operations
+ * in double precision.
+ *
+ * Scope and Limitations:
+ * - Evaluates `sqrt(x)` over deterministic positive inputs in `[1.0, 1025.0]`.
+ * - Prints elapsed nanoseconds and integer-quantized checksum for parity checks.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/sqrt_bench bench/vex/math/SqrtBench.vex
+ * ```
+ */
+class SqrtBench {
+    /**
+     * Runs 1,000,000 `sqrt(x)` evaluations and prints timing plus checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u64 t0 = System.monotonicNanos();
+        f64 acc = 0.0d;
+        for (u32 i : [0, 1000000]) {
+            f64 x = 1.0d + (f64) ((i * 13 + 7) & 4095) * 0.25d;
+            acc = acc + Math.sqrt(x);
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        i64 check = (i64) (acc * 100.0d);
+        Console.println(elapsedNs);
+        Console.println(check);
+        return 0;
+    }
+}

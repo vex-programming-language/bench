@@ -1,0 +1,59 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.lang
+
+#import vex.bench.lang.DispatchOp
+
+/**
+ * Addition polymorphic step for `VirtualDispatchBench`.
+ *
+ * Scope and Limitations:
+ * - Stateless concrete subclass of `DispatchOp`.
+ *
+ * Example:
+ * ```vex
+ * OpAdd op = OpAdd();
+ * ```
+ * @field tag dummy state tag required by Vex `struct` constructor layout
+ */
+class OpAdd : DispatchOp {
+    struct {
+        u64 tag;
+    }
+
+    /**
+     * Constructs an `OpAdd` instance.
+     */
+    construct() {
+        self.tag = 1;
+    }
+
+    /**
+     * Adds `x + 7` into `acc`.
+     *
+     * @param self operation instance
+     * @param acc  running accumulator
+     * @param x    iteration input
+     * @return updated accumulator
+     */
+    #override
+    u64 apply(self, u64 acc, u64 x) {
+        return acc + x + 7;
+    }
+}
