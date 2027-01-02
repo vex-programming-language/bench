@@ -14,15 +14,15 @@ public final class Sha256Bench {
         0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
         0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
     };
+    private static final int[] W = new int[64];
 
-    public static void main(String[] args) {
+    public static long run() {
         final int blocks = 15625;
         final int[] k = K;
-        int[] w = new int[64];
+        final int[] w = W;
         int h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
         int h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
 
-        long t0 = System.nanoTime();
         for (int blk = 0; blk < blocks; blk++) {
             for (int i = 0; i < 16; i++) {
                 w[i] = blk * 16 + i + h0;
@@ -49,10 +49,21 @@ public final class Sha256Bench {
             h0 += a; h1 += b; h2 += c; h3 += d;
             h4 += e; h5 += f; h6 += g; h7 += h;
         }
-        long elapsedNs = System.nanoTime() - t0;
-
-        long check = (((long) (h0 ^ h2 ^ h4 ^ h6) & 0xFFFFFFFFL) << 32)
+        return (((long) (h0 ^ h2 ^ h4 ^ h6) & 0xFFFFFFFFL) << 32)
             | ((long) (h1 ^ h3 ^ h5 ^ h7) & 0xFFFFFFFFL);
+    }
+
+    public static void main(String[] args) {
+        long sink = 0L;
+        for (int w = 0; w < 5; w++) {
+            sink ^= run();
+        }
+        long t0 = System.nanoTime();
+        long check = run();
+        long elapsedNs = System.nanoTime() - t0;
+        if (sink == 0x123456789ABCDEFL && check == 0L) {
+            System.err.println("unreachable");
+        }
         System.out.println(elapsedNs);
         System.out.println(Long.toUnsignedString(check));
     }

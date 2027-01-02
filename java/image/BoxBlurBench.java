@@ -4,37 +4,62 @@
  */
 
 public final class BoxBlurBench {
-    public static void main(String[] args) {
-        final int w = 1000;
-        final int h = 1000;
-        final int n = w * h;
-        byte[] src = new byte[n];
-        byte[] dst = new byte[n];
-        for (int i = 0; i < n; i++) {
-            byte v = (byte) ((i * 73 + 19) & 255);
-            src[i] = v;
-            dst[i] = v;
-        }
+    private static final int W = 1000;
+    private static final int H = 1000;
+    private static final int N = W * H;
+    private static final byte[] SRC = new byte[N];
+    private static final byte[] DST = new byte[N];
 
-        long t0 = System.nanoTime();
-        for (int y = 1; y < h - 1; y++) {
-            int row = y * w;
-            int up = row - w;
-            int dn = row + w;
-            for (int x = 1; x < w - 1; x++) {
+    static {
+        for (int i = 0; i < N; i++) {
+            byte v = (byte) ((i * 73 + 19) & 255);
+            SRC[i] = v;
+            DST[i] = v;
+        }
+    }
+
+    private static void blurKernel() {
+        byte[] src = SRC;
+        byte[] dst = DST;
+        for (int y = 1; y < H - 1; y++) {
+            int row = y * W;
+            int up = row - W;
+            int dn = row + W;
+            for (int x = 1; x < W - 1; x++) {
                 int sum = (src[up + x - 1] & 0xFF) + (src[up + x] & 0xFF) + (src[up + x + 1] & 0xFF)
                     + (src[row + x - 1] & 0xFF) + (src[row + x] & 0xFF) + (src[row + x + 1] & 0xFF)
                     + (src[dn + x - 1] & 0xFF) + (src[dn + x] & 0xFF) + (src[dn + x + 1] & 0xFF);
                 dst[row + x] = (byte) (sum / 9);
             }
         }
-        long elapsedNs = System.nanoTime() - t0;
+    }
 
+    private static long checksum() {
         long acc = 0L;
-        for (int i = 0; i < n; i++) {
-            acc += (long) (dst[i] & 0xFF) * (long) ((i & 255) + 1);
+        for (int i = 0; i < N; i++) {
+            acc += (long) (DST[i] & 0xFF) * (long) ((i & 255) + 1);
         }
+        return acc;
+    }
 
+    public static long run() {
+        blurKernel();
+        return checksum();
+    }
+
+    public static void main(String[] args) {
+        long sink = 0L;
+        for (int w = 0; w < 5; w++) {
+            blurKernel();
+            sink ^= DST[N / 2];
+        }
+        long t0 = System.nanoTime();
+        blurKernel();
+        long elapsedNs = System.nanoTime() - t0;
+        long acc = checksum();
+        if (sink == 0x123456789ABCDEFL && acc == 0L) {
+            System.err.println("unreachable");
+        }
         System.out.println(elapsedNs);
         System.out.println(Long.toUnsignedString(acc));
     }

@@ -13,12 +13,21 @@ public final class RecursionFibBench {
         return fib(n - 1) + fib(n - 2);
     }
 
-    public static void main(String[] args) {
-        int n = nVol;
-        long t0 = System.nanoTime();
-        long ans = fib(n);
-        long elapsedNs = System.nanoTime() - t0;
+    public static long run() {
+        return fib(nVol);
+    }
 
+    public static void main(String[] args) {
+        long sink = 0L;
+        for (int w = 0; w < 5; w++) {
+            sink ^= run();
+        }
+        long t0 = System.nanoTime();
+        long ans = run();
+        long elapsedNs = System.nanoTime() - t0;
+        if (sink == 0x123456789ABCDEFL && ans == 0L) {
+            System.err.println("unreachable");
+        }
         System.out.println(elapsedNs);
         System.out.println(Long.toUnsignedString(ans));
         if (ans != 317811L) {

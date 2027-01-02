@@ -4,6 +4,15 @@
  */
 
 public final class BoundedSumBench {
+    private static final int N = 65536;
+    private static final int[] BUF = new int[N];
+
+    static {
+        for (int i = 0; i < N; i++) {
+            BUF[i] = (i * 7 + 3) & 1023;
+        }
+    }
+
     private static long sumBounded(int[] arr, int n) {
         long total = 0L;
         for (int i = 0; i < n; i++) {
@@ -12,17 +21,11 @@ public final class BoundedSumBench {
         return total;
     }
 
-    public static void main(String[] args) {
-        final int n = 65536;
-        int[] buf = new int[n];
-        for (int i = 0; i < n; i++) {
-            buf[i] = (i * 7 + 3) & 1023;
-        }
-
-        long t0 = System.nanoTime();
+    public static long run() {
+        int[] buf = BUF;
         long acc = 0L;
         for (int rep = 0; rep < 256; rep++) {
-            acc += sumBounded(buf, n);
+            acc += sumBounded(buf, N);
         }
 
         float v0 = 0.0f, v1 = 0.0f, v2 = 0.0f, v3 = 0.0f;
@@ -32,10 +35,22 @@ public final class BoundedSumBench {
             v2 += 0.75f;
             v3 += 1.0f;
         }
-        long elapsedNs = System.nanoTime() - t0;
-
         long vecSum = (long) v0 + (long) v1 + (long) v2 + (long) v3;
+        return acc + vecSum;
+    }
+
+    public static void main(String[] args) {
+        long sink = 0L;
+        for (int w = 0; w < 5; w++) {
+            sink ^= run();
+        }
+        long t0 = System.nanoTime();
+        long check = run();
+        long elapsedNs = System.nanoTime() - t0;
+        if (sink == 0x123456789ABCDEFL && check == 0L) {
+            System.err.println("unreachable");
+        }
         System.out.println(elapsedNs);
-        System.out.println(acc + vecSum);
+        System.out.println(check);
     }
 }

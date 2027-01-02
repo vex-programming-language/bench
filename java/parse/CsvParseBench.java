@@ -4,20 +4,23 @@
  */
 
 public class CsvParseBench {
-    public static void main(String[] args) {
-        final int n = 1_000_000;
-        byte[] buf = new byte[n];
-        byte[] row = "12345,6789,42,90123\n".getBytes();
-        for (int p = 0; p + 20 <= n; p += 20) {
-            System.arraycopy(row, 0, buf, p, 20);
-        }
+    private static final int N = 1_000_000;
+    private static final byte[] BUF = new byte[N];
 
-        long t0 = System.nanoTime();
+    static {
+        byte[] row = "12345,6789,42,90123\n".getBytes();
+        for (int p = 0; p + 20 <= N; p += 20) {
+            System.arraycopy(row, 0, BUF, p, 20);
+        }
+    }
+
+    public static long run() {
+        byte[] buf = BUF;
         long sum = 0L;
         long rows = 0L;
         long field = 0L;
         int col = 0;
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < N; i++) {
             int c = buf[i] & 0xFF;
             if (c >= 48 && c <= 57) {
                 field = field * 10L + (long) (c - 48);
@@ -32,9 +35,20 @@ public class CsvParseBench {
                 rows++;
             }
         }
-        long elapsedNs = System.nanoTime() - t0;
+        return sum ^ (rows * 17L);
+    }
 
-        long check = sum ^ (rows * 17L);
+    public static void main(String[] args) {
+        long sink = 0L;
+        for (int w = 0; w < 5; w++) {
+            sink ^= run();
+        }
+        long t0 = System.nanoTime();
+        long check = run();
+        long elapsedNs = System.nanoTime() - t0;
+        if (sink == 0x123456789ABCDEFL && check == 0L) {
+            System.err.println("unreachable");
+        }
         System.out.println(elapsedNs);
         System.out.println(Long.toUnsignedString(check));
     }

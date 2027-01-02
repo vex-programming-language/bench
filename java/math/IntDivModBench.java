@@ -4,8 +4,7 @@
  */
 
 public class IntDivModBench {
-    public static void main(String[] args) {
-        long t0 = System.nanoTime();
+    public static long run() {
         long state = 88172645463325252L;
         long acc = 0L;
         for (int i = 0; i < 1_000_000; i++) {
@@ -15,8 +14,20 @@ public class IntDivModBench {
             long r = Long.remainderUnsigned(state, divisor);
             acc += (q ^ (r * 31L));
         }
-        long elapsedNs = System.nanoTime() - t0;
+        return acc;
+    }
 
+    public static void main(String[] args) {
+        long sink = 0L;
+        for (int w = 0; w < 5; w++) {
+            sink ^= run();
+        }
+        long t0 = System.nanoTime();
+        long acc = run();
+        long elapsedNs = System.nanoTime() - t0;
+        if (sink == 0x123456789ABCDEFL && acc == 0L) {
+            System.err.println("unreachable");
+        }
         System.out.println(elapsedNs);
         System.out.println(Long.toUnsignedString(acc));
     }

@@ -24,12 +24,21 @@ public class HashBench {
         return (Integer.toUnsignedLong(a ^ b) << 32) | Integer.toUnsignedLong(c ^ d);
     }
 
-    public static void main(String[] args) {
-        int rounds = 1_000_000;
-        long t0 = System.nanoTime();
-        long check = runArx(rounds);
-        long elapsedNs = System.nanoTime() - t0;
+    public static long run() {
+        return runArx(1_000_000);
+    }
 
+    public static void main(String[] args) {
+        long sink = 0L;
+        for (int w = 0; w < 5; w++) {
+            sink ^= run();
+        }
+        long t0 = System.nanoTime();
+        long check = run();
+        long elapsedNs = System.nanoTime() - t0;
+        if (sink == 0x123456789ABCDEFL && check == 0L) {
+            System.err.println("unreachable");
+        }
         System.out.println(elapsedNs);
         System.out.println(Long.toUnsignedString(check));
     }

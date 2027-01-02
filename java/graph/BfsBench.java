@@ -3,26 +3,30 @@
  * Java counterpart to bench/vex/graph/BfsBench.vex (200k V, 1M E BFS).
  */
 
-public final class BfsBench {
-    public static void main(String[] args) {
-        final int vCount = 200000;
-        final int deg = 5;
-        final int eCount = vCount * deg;
-        final int inf = -1;
-        int[] adj = new int[eCount];
-        int[] dist = new int[vCount];
-        int[] queue = new int[vCount];
+import java.util.Arrays;
 
-        for (int u = 0; u < vCount; u++) {
-            dist[u] = inf;
-            int base = u * deg;
-            for (int e = 0; e < deg; e++) {
-                long dst = ((long) u * 131L + (long) e * 997L + 17L) % (long) vCount;
-                adj[base + e] = (int) dst;
+public final class BfsBench {
+    private static final int V_COUNT = 200000;
+    private static final int DEG = 5;
+    private static final int INF = -1;
+    private static final int[] ADJ = new int[V_COUNT * DEG];
+    private static final int[] DIST = new int[V_COUNT];
+    private static final int[] QUEUE = new int[V_COUNT];
+
+    static {
+        for (int u = 0; u < V_COUNT; u++) {
+            int base = u * DEG;
+            for (int e = 0; e < DEG; e++) {
+                long dst = ((long) u * 131L + (long) e * 997L + 17L) % (long) V_COUNT;
+                ADJ[base + e] = (int) dst;
             }
         }
+    }
 
-        long t0 = System.nanoTime();
+    private static void bfsKernel() {
+        int[] adj = ADJ;
+        int[] dist = DIST;
+        int[] queue = QUEUE;
         int head = 0;
         int tail = 1;
         dist[0] = 0;
@@ -31,27 +35,50 @@ public final class BfsBench {
         while (head < tail) {
             int u = queue[head++];
             int nextD = dist[u] + 1;
-            int base = u * deg;
-            for (int e = 0; e < deg; e++) {
+            int base = u * DEG;
+            for (int e = 0; e < DEG; e++) {
                 int w = adj[base + e];
-                if (dist[w] == inf) {
+                if (dist[w] == INF) {
                     dist[w] = nextD;
                     queue[tail++] = w;
                 }
             }
         }
-        long elapsedNs = System.nanoTime() - t0;
+    }
 
+    private static long checksum() {
         long reached = 0L;
         long acc = 0L;
-        for (int v = 0; v < vCount; v++) {
-            if (dist[v] != inf) {
+        for (int v = 0; v < V_COUNT; v++) {
+            if (DIST[v] != INF) {
                 reached++;
-                acc += (long) dist[v] * (long) (v + 1);
+                acc += (long) DIST[v] * (long) (v + 1);
             }
         }
-        long check = acc ^ (reached * 1000003L);
+        return acc ^ (reached * 1000003L);
+    }
 
+    public static long run() {
+        Arrays.fill(DIST, INF);
+        bfsKernel();
+        return checksum();
+    }
+
+    public static void main(String[] args) {
+        long sink = 0L;
+        for (int w = 0; w < 5; w++) {
+            Arrays.fill(DIST, INF);
+            bfsKernel();
+            sink ^= DIST[V_COUNT - 1];
+        }
+        Arrays.fill(DIST, INF);
+        long t0 = System.nanoTime();
+        bfsKernel();
+        long elapsedNs = System.nanoTime() - t0;
+        long check = checksum();
+        if (sink == 0x123456789ABCDEFL && check == 0L) {
+            System.err.println("unreachable");
+        }
         System.out.println(elapsedNs);
         System.out.println(Long.toUnsignedString(check));
     }
