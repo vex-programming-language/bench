@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 import json
 import math
 import platform
@@ -20,6 +21,7 @@ from pathlib import Path
 BENCH_ROOT = Path(__file__).resolve().parent.parent
 WORKSPACE_ROOT = BENCH_ROOT.parent
 VEXC = WORKSPACE_ROOT / "language" / "build" / "vexc"
+VEXLANG_CLI = WORKSPACE_ROOT / "tools" / "vexlang"
 
 SUITES: list[dict[str, object]] = [
     {
@@ -888,6 +890,46 @@ SUITES: list[dict[str, object]] = [
         "work": "1M u64 loads (500k checked + 500k #bounded)",
         "group": "default",
     },
+    {
+        "category": "filesys",
+        "name": "MultiFileReadBench",
+        "path": "vex/filesys/MultiFileReadBench.vex",
+        "c23": "c23/filesys/multi_file_read.c",
+        "rust": "rust/filesys/multi_file_read.rs",
+        "ops": 8_388_608,
+        "work": "8 MiB multi-dir walk + 512 file reads + FNV-1a",
+        "group": "default",
+    },
+    {
+        "category": "string",
+        "name": "GrepScanBench",
+        "path": "vex/string/GrepScanBench.vex",
+        "c23": "c23/string/grep_scan.c",
+        "rust": "rust/string/grep_scan.rs",
+        "ops": 8_388_608,
+        "work": "8 MiB line-oriented literal grep scan (4x2 MiB)",
+        "group": "default",
+    },
+    {
+        "category": "buffer",
+        "name": "StreamPipelineBench",
+        "path": "vex/buffer/StreamPipelineBench.vex",
+        "c23": "c23/buffer/stream_pipeline.c",
+        "rust": "rust/buffer/stream_pipeline.rs",
+        "ops": 16_777_216,
+        "work": "16 MiB chunked 64 KiB read -> transform -> write",
+        "group": "default",
+    },
+    {
+        "category": "filesys",
+        "name": "RandomPreadBench",
+        "path": "vex/filesys/RandomPreadBench.vex",
+        "c23": "c23/filesys/random_pread.c",
+        "rust": "rust/filesys/random_pread.rs",
+        "ops": 16_777_216,
+        "work": "4096 random 4 KiB pread blocks (16 MiB)",
+        "group": "default",
+    },
 ]
 
 
@@ -917,6 +959,30 @@ def build_binary(cmd: list[str], run_cmd: list[str]) -> dict[str, object]:
     }
 
 
+def pcore_wrap_cmd(run_cmd: list[str]) -> list[str]:
+    if sys.platform == "darwin" and Path("/usr/sbin/taskpolicy").exists():
+        return ["/usr/sbin/taskpolicy", "-a", "-t", "0", "-l", "0", *run_cmd]
+    return run_cmd
+
+
+def _run_once_timed(run_cmd: list[str]) -> tuple[int, float, int | None, str, str]:
+    wrapped = pcore_wrap_cmd(run_cmd)
+    t0 = time.perf_counter()
+    res = subprocess.run(wrapped, capture_output=True, text=True, timeout=60)
+    wall_ms = (time.perf_counter() - t0) * 1000.0
+    if res.returncode != 0:
+        return res.returncode, wall_ms, None, "", (res.stderr or res.stdout).strip()[:400]
+    lines = [ln.strip() for ln in res.stdout.splitlines() if ln.strip()]
+    kernel_ns: int | None = None
+    checksum = ""
+    if len(lines) >= 2 and lines[-2].isdigit():
+        kernel_ns = int(lines[-2])
+        checksum = lines[-1]
+    elif len(lines) == 1 and lines[0].isdigit():
+        kernel_ns = int(lines[0])
+    return 0, wall_ms, kernel_ns, checksum, ""
+
+
 def measure_binary(build_res: dict[str, object], runs: int, ops: int, warmup: int = 1) -> dict[str, object]:
     if build_res.get("status") != "BUILT":
         return {k: v for k, v in build_res.items() if k != "run_cmd"}
@@ -924,36 +990,30 @@ def measure_binary(build_res: dict[str, object], runs: int, ops: int, warmup: in
     run_cmd = build_res["run_cmd"]
     build_ms = build_res["build_ms"]
     for _ in range(max(0, warmup)):
-        t_w0 = time.perf_counter()
-        w_res = subprocess.run(run_cmd, capture_output=True, text=True, timeout=60)
-        w_ms = (time.perf_counter() - t_w0) * 1000.0
-        if w_res.returncode != 0:
+        rc, w_ms, _, _, err = _run_once_timed(run_cmd)
+        if rc != 0:
             return {
                 "status": "RUN_FAIL",
                 "build_ms": build_ms,
                 "wall_ms": round(w_ms, 2),
-                "error": (w_res.stderr or w_res.stdout).strip()[:400],
+                "error": err,
             }
     kernel_ns_samples: list[int] = []
     wall_samples: list[float] = []
     checksum = ""
     for _ in range(max(1, runs)):
-        t_run_0 = time.perf_counter()
-        res = subprocess.run(run_cmd, capture_output=True, text=True, timeout=60)
-        wall_ms = (time.perf_counter() - t_run_0) * 1000.0
-        if res.returncode != 0:
+        rc, wall_ms, k_ns, csum, err = _run_once_timed(run_cmd)
+        if rc != 0:
             return {
                 "status": "RUN_FAIL",
                 "build_ms": build_ms,
                 "wall_ms": round(wall_ms, 2),
-                "error": (res.stderr or res.stdout).strip()[:400],
+                "error": err,
             }
-        lines = [ln.strip() for ln in res.stdout.splitlines() if ln.strip()]
-        if len(lines) >= 2 and lines[-2].isdigit():
-            kernel_ns_samples.append(int(lines[-2]))
-            checksum = lines[-1]
-        elif len(lines) == 1 and lines[0].isdigit():
-            kernel_ns_samples.append(int(lines[0]))
+        if k_ns is not None:
+            kernel_ns_samples.append(k_ns)
+        if csum:
+            checksum = csum
         wall_samples.append(wall_ms)
 
     med_ns = statistics.median(kernel_ns_samples) if kernel_ns_samples else None
@@ -967,13 +1027,80 @@ def measure_binary(build_res: dict[str, object], runs: int, ops: int, warmup: in
     }
 
 
+def measure_compare_interleaved(
+    lang_builds: dict[str, dict[str, object]],
+    runs: int,
+    ops: int,
+    warmup: int = 1,
+) -> dict[str, dict[str, object]]:
+    results: dict[str, dict[str, object]] = {}
+    active: list[str] = []
+    samples_ns: dict[str, list[int]] = {}
+    samples_wall: dict[str, list[float]] = {}
+    checksums: dict[str, str] = {}
+
+    for lang, bres in lang_builds.items():
+        if bres.get("status") != "BUILT":
+            results[lang] = {k: v for k, v in bres.items() if k != "run_cmd"}
+        else:
+            active.append(lang)
+            samples_ns[lang] = []
+            samples_wall[lang] = []
+            checksums[lang] = ""
+
+    for _ in range(max(0, warmup)):
+        for lang in list(active):
+            bres = lang_builds[lang]
+            rc, w_ms, _, _, err = _run_once_timed(bres["run_cmd"])
+            if rc != 0:
+                results[lang] = {
+                    "status": "RUN_FAIL",
+                    "build_ms": bres["build_ms"],
+                    "wall_ms": round(w_ms, 2),
+                    "error": err,
+                }
+                active.remove(lang)
+
+    for _ in range(max(1, runs)):
+        for lang in list(active):
+            bres = lang_builds[lang]
+            rc, wall_ms, k_ns, csum, err = _run_once_timed(bres["run_cmd"])
+            if rc != 0:
+                results[lang] = {
+                    "status": "RUN_FAIL",
+                    "build_ms": bres["build_ms"],
+                    "wall_ms": round(wall_ms, 2),
+                    "error": err,
+                }
+                active.remove(lang)
+                continue
+            if k_ns is not None:
+                samples_ns[lang].append(k_ns)
+            if csum:
+                checksums[lang] = csum
+            samples_wall[lang].append(wall_ms)
+
+    for lang in active:
+        bres = lang_builds[lang]
+        med_ns = statistics.median(samples_ns[lang]) if samples_ns[lang] else None
+        results[lang] = {
+            "status": "PASS",
+            "build_ms": bres["build_ms"],
+            "kernel_ms": round(med_ns / 1_000_000.0, 3) if med_ns is not None else None,
+            "ns_per_op": round(med_ns / ops, 2) if (med_ns is not None and ops > 0) else None,
+            "wall_ms": round(statistics.median(samples_wall[lang]), 2),
+            "checksum": checksums[lang],
+        }
+    return results
+
+
 def vex_build_cmd(entry: dict[str, object], build_dir: Path, debug: bool) -> tuple[list[str], list[str]]:
     src = BENCH_ROOT / str(entry["path"])
     out_bin = build_dir / f"{entry['category']}_{entry['name']}_vex"
-    cmd = [str(VEXC), "build"]
+    cmd = [sys.executable, str(VEXLANG_CLI), "build"]
     if debug:
         cmd.append("--debug")
-    cmd.extend(["-o", str(out_bin), str(src)])
+    cmd.extend([str(src), "-o", str(out_bin)])
     return cmd, [str(out_bin)]
 
 
@@ -1032,13 +1159,13 @@ def classify_tier(ratio: float | None, parity: bool) -> str:
         return "FAIL"
     if ratio is None:
         return "-"
+    if ratio < 0.99:
+        return "BEST CASE"
     if ratio <= 1.05:
-        return "WIN"
-    if ratio <= 2.0:
-        return "CLOSE"
-    if ratio <= 5.0:
-        return "WORK"
-    return "HOTSPOT"
+        return "MEDIUM"
+    if ratio <= 1.25:
+        return "WORST CASE"
+    return "NEEDS WORK"
 
 
 SUBSYSTEM_MAP: dict[str, tuple[str, str]] = {
@@ -1119,7 +1246,7 @@ def render_markdown_report(
     vj_ratios: list[float] = []
     base_ratios: list[float] = []
     passed = 0
-    tier_counts = {"WIN": 0, "CLOSE": 0, "WORK": 0, "HOTSPOT": 0, "FAIL": 0}
+    tier_counts = {"BEST CASE": 0, "MEDIUM": 0, "WORST CASE": 0, "NEEDS WORK": 0, "FAIL": 0}
 
     enriched: list[dict[str, object]] = []
     for row in rows:
@@ -1177,10 +1304,16 @@ def render_markdown_report(
     gm_j_s = f"{gm_j:.2f}x" if gm_j is not None else "-"
     gm_b_s = f"{gm_b:.2f}x" if gm_b is not None else "-"
 
+    ts_unix = int(host.get("timestamp_unix") or time.time())
+    dt_local = datetime.fromtimestamp(ts_unix).astimezone()
+    dt_utc = datetime.fromtimestamp(ts_unix, tz=timezone.utc)
+    ts_human = f"{dt_local.strftime('%Y-%m-%d %H:%M:%S %Z')} / {dt_utc.strftime('%Y-%m-%d %H:%M:%S UTC')}"
+
     lines: list[str] = []
     title_langs = "Vex vs C23 vs Rust vs Java" if has_java else "Vex vs C23 vs Rust"
     lines.append(f"# {title_langs} -- Compiler & Emitter Diagnostic Report")
     lines.append("")
+    lines.append(f"- **As of**: `{ts_unix}` ({ts_human})")
     warmup_val = int(host.get("warmup", 0) or 0)
     warmup_note = f" (+{warmup_val} warmup)" if warmup_val > 0 else ""
     lines.append(
@@ -1192,6 +1325,22 @@ def render_markdown_report(
     java_gm_note = f" | **Vex/Java = `{gm_j_s}`**" if has_java else ""
     base_note = f" | **Geomean vs Baseline**: `{gm_b_s}`" if has_base else ""
     lines.append(f"- **Overall Geomean** (parity-passing): **Vex/C23 = `{gm_c_s}`** | **Vex/Rust = `{gm_r_s}`**{java_gm_note}{base_note}")
+    if has_java:
+        lines.append("")
+        lines.append(
+            "> **Why Java (OpenJDK) Is Included**: Comparing Vex with Java is **not** about competing on speed -- "
+            "Java is included because Vex shares its authoring philosophy (strict nominal types, clean classes, "
+            "memory/type safety, and higher-level abstractness) while compiling down to a boring, fast, predictable "
+            "native binary targeting C/Rust speed (`<= 1.05x`)."
+        )
+    lines.append("")
+    lines.append(
+        "> **Backend Disclaimer (Vexembly / `vexm`)**: These numbers are compiled exclusively through the new "
+        "**Vexembly (`vexm`)** IR and native ARM64 backend -- the legacy direct AST emitter has been completely "
+        "removed. `vexm` is still actively being optimized after the zero-legacy cutover, so earlier pre-cutover "
+        "snapshots (including `baseline.json`) reflect the retired legacy emitter while current numbers reflect "
+        "the live `vexm` pipeline."
+    )
     lines.append("")
 
     lines.append("## 1. Tier Scorecard")
@@ -1200,10 +1349,10 @@ def render_markdown_report(
     lines.append("| --- | --- | ---: | ---: |")
     n_tot = max(1, len(rows))
     tier_defs = [
-        ("WIN", "<= 1.05x (matches or beats clang -O2)"),
-        ("CLOSE", "1.05x -- 2.00x (solid codegen, minor overhead)"),
-        ("WORK", "2.00x -- 5.00x (clear emitter/optimizer gap)"),
-        ("HOTSPOT", "> 5.00x (highest-ROI compiler target)"),
+        ("BEST CASE", "< 0.99x (beats clang -O2)"),
+        ("MEDIUM", "0.99x -- 1.05x (ties clang -O2 within target margin)"),
+        ("WORST CASE", "1.05x -- 1.25x (acceptable overhead ceiling)"),
+        ("NEEDS WORK", "> 1.25x (optimization target)"),
         ("FAIL", "Parity mismatch or runtime failure"),
     ]
     for t_key, t_desc in tier_defs:
@@ -1213,8 +1362,8 @@ def render_markdown_report(
 
     def _band_counts(ratios: list[float]) -> tuple[int, int, int, int]:
         b_best = sum(1 for r in ratios if r < 0.99)
-        b_med = sum(1 for r in ratios if 0.99 <= r <= 1.04)
-        b_ok = sum(1 for r in ratios if 1.04 < r <= 1.25)
+        b_med = sum(1 for r in ratios if 0.99 <= r <= 1.05)
+        b_ok = sum(1 for r in ratios if 1.05 < r <= 1.25)
         b_over = sum(1 for r in ratios if r > 1.25)
         return b_best, b_med, b_ok, b_over
 
@@ -1224,10 +1373,10 @@ def render_markdown_report(
     lines.append("")
     lines.append("| Band | vs C23 (`-O2`) | vs Rust (`-O`) |")
     lines.append("| --- | ---: | ---: |")
-    lines.append(f"| **Best** (`< 0.99x`, faster) | {c_b} ({100.0 * c_b / n_tot:.1f}%) | {r_b} ({100.0 * r_b / n_tot:.1f}%) |")
-    lines.append(f"| **Medium** (`0.99x -- 1.04x`, tie) | {c_m} ({100.0 * c_m / n_tot:.1f}%) | {r_m} ({100.0 * r_m / n_tot:.1f}%) |")
-    lines.append(f"| **Within Ceiling** (`1.04x -- 1.25x`) | {c_o} ({100.0 * c_o / n_tot:.1f}%) | {r_o} ({100.0 * r_o / n_tot:.1f}%) |")
-    lines.append(f"| **Over Ceiling** (`> 1.25x`) | {c_x} ({100.0 * c_x / n_tot:.1f}%) | {r_x} ({100.0 * r_x / n_tot:.1f}%) |")
+    lines.append(f"| **Best Case** (`< 0.99x`) | {c_b} ({100.0 * c_b / n_tot:.1f}%) | {r_b} ({100.0 * r_b / n_tot:.1f}%) |")
+    lines.append(f"| **Medium** (`0.99x -- 1.05x`) | {c_m} ({100.0 * c_m / n_tot:.1f}%) | {r_m} ({100.0 * r_m / n_tot:.1f}%) |")
+    lines.append(f"| **Worst Case** (`1.05x -- 1.25x`) | {c_o} ({100.0 * c_o / n_tot:.1f}%) | {r_o} ({100.0 * r_o / n_tot:.1f}%) |")
+    lines.append(f"| **Needs Work** (`> 1.25x`) | {c_x} ({100.0 * c_x / n_tot:.1f}%) | {r_x} ({100.0 * r_x / n_tot:.1f}%) |")
     lines.append("")
 
     lines.append("## 2. Category Rollup (Fastest-to-Slowest vs C23)")
@@ -1255,13 +1404,13 @@ def render_markdown_report(
         lines.append(f"| `{cat}` | {cnt} | {c_ok}/{cnt} | {vc_s} | {vr_s} | {b_txt} | {w_txt} |")
     lines.append("")
 
-    lines.append("## 3. Emitter & Compiler Action Queue (Suites > 1.50x vs C23 or FAIL)")
+    lines.append("## 3. Emitter & Compiler Action Queue (Suites > 1.25x vs C23 or FAIL)")
     lines.append("")
     lines.append("| Subsystem | Suites | Geomean Vex/C23 | Top Targets |")
     lines.append("| --- | ---: | ---: | --- |")
     sub_groups: dict[str, list[dict[str, object]]] = {}
     for item in enriched:
-        if not item["parity"] or (isinstance(item["vc"], float) and float(item["vc"]) > 1.50):
+        if not item["parity"] or (isinstance(item["vc"], float) and float(item["vc"]) > 1.25):
             sub_groups.setdefault(str(item["subsys"]), []).append(item)
     sub_ranked = []
     for sub, items in sub_groups.items():
@@ -1279,9 +1428,9 @@ def render_markdown_report(
         lines.append(f"| **{sub}** | {cnt} | {gm_s} | {top_str} |")
     lines.append("")
 
-    wins = [x for x in enriched if x["tier"] == "WIN"]
+    wins = [x for x in enriched if x["tier"] in ("BEST CASE", "MEDIUM")]
     wins.sort(key=lambda x: float(x["vc"]) if isinstance(x["vc"], float) else 999.0)
-    lines.append(f"## 4. Where Vex Already Wins ({len(wins)} Suites <= 1.05x vs C23)")
+    lines.append(f"## 4. Where Vex Matches or Beats C23 ({len(wins)} Suites <= 1.05x vs C23)")
     lines.append("")
     lines.append("| Category | Benchmark | Vex ms | C23 ms | Rust ms | Vex/C23 | Vex/Rust | Workload |")
     lines.append("| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |")
@@ -1482,12 +1631,21 @@ def main() -> int:
                 for fut, key in fut_map.items():
                     built[key] = fut.result()
 
+            time.sleep(0.5)
             for idx, entry in enumerate(selected):
                 ops = int(entry["ops"])
-                v = {**entry, **measure_binary(built[(idx, "vex")], args.runs, ops, args.warmup)}
-                c = measure_binary(built[(idx, "c23")], args.runs, ops, args.warmup)
-                r = measure_binary(built[(idx, "rust")], args.runs, ops, args.warmup)
-                j = measure_binary(built[(idx, "java")], args.runs, ops, args.warmup) if (idx, "java") in built else None
+                lang_builds: dict[str, dict[str, object]] = {
+                    "vex": built[(idx, "vex")],
+                    "c23": built[(idx, "c23")],
+                    "rust": built[(idx, "rust")],
+                }
+                if (idx, "java") in built:
+                    lang_builds["java"] = built[(idx, "java")]
+                measured = measure_compare_interleaved(lang_builds, args.runs, ops, args.warmup)
+                v = {**entry, **measured["vex"]}
+                c = measured["c23"]
+                r = measured["rust"]
+                j = measured.get("java")
                 parity = (
                     v.get("status") == "PASS"
                     and c.get("status") == "PASS"
@@ -1509,7 +1667,7 @@ def main() -> int:
                     row_dict["java"] = j
                 rows.append(row_dict)
 
-        host_info = {"os": platform.platform(), "arch": platform.machine(), "mode": mode, "runs": args.runs, "warmup": args.warmup}
+        host_info = {"timestamp_unix": int(time.time()), "os": platform.platform(), "arch": platform.machine(), "mode": mode, "runs": args.runs, "warmup": args.warmup}
         payload = {"host": host_info, "comparisons": rows}
         if args.save_json:
             Path(args.save_json).write_text(json.dumps(payload, indent=2), encoding="utf-8")
