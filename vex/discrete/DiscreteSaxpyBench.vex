@@ -19,16 +19,16 @@
 #package vex.bench.discrete
 
 #import vex.lang.Console
-#import vex.lang.Discrete
+#import vex.lang.Parallel
 #import vex.lang.System
 
 
 /**
- * `#discrete` SAXPY parallel compute benchmark updating 1,000,000 `f32`
- * elements via `y[i] = a * x[i] + y[i]`.
+ * `#parallel` SAXPY parallel compute benchmark updating 1,000,000 `f32`
+ * elements via `y[i] = a * x[i] + y[i]` on CPU worker threads.
  *
  * Scope and Limitations:
- * - Dispatches a 1,000,000-lane `#discrete` kernel via `Discrete.run`.
+ * - Dispatches a 1,000,000-lane `#parallel` kernel via `Parallel.run`.
  * - Prints elapsed nanoseconds and integer-quantized checksum for parity checks.
  *
  * Example:
@@ -38,22 +38,20 @@
  */
 class DiscreteSaxpyBench {
     /**
-     * Per-lane `#discrete` SAXPY kernel computing `y[gid] = alpha * x[gid] + y[gid]`.
+     * Per-lane `#parallel` SAXPY kernel computing `y[gid] = alpha * x[gid] + y[gid]`.
      *
      * @param gid   global compute lane index
      * @param x     input vector
      * @param y     in-place accumulator vector
      * @param alpha scalar multiplier
      */
-    #discrete
+    #parallel
     fn saxpyKernel(u32 gid, f32[] x, f32[] y, f32 alpha) {
-        if (gid < x.len && gid < y.len) {
-            y[gid] = alpha * x[gid] + y[gid];
-        }
+        if (gid < x.len && gid < y.len) y[gid] = alpha * x[gid] + y[gid];
     }
 
     /**
-     * Runs 1,000,000-element `#discrete` SAXPY and prints timing plus checksum.
+     * Runs 1,000,000-element `#parallel` SAXPY and prints timing plus checksum.
      *
      * @return 0 on success
      */
@@ -67,7 +65,7 @@ class DiscreteSaxpyBench {
         }
 
         u64 t0 = System.monotonicNanos();
-        Discrete.run(DiscreteSaxpyBench::saxpyKernel, n, x, y, 2.5f);
+        Parallel.run(DiscreteSaxpyBench::saxpyKernel, n, x, y, 2.5f);
         u64 elapsedNs = System.monotonicNanos() - t0;
 
         i64 checksum = 0;

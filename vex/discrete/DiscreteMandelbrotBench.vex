@@ -19,17 +19,17 @@
 #package vex.bench.discrete
 
 #import vex.lang.Console
-#import vex.lang.Discrete
+#import vex.lang.Parallel
 #import vex.lang.System
 
 
 /**
- * `#discrete` Mandelbrot escape-time benchmark evaluating 1,000,000 pixels
- * (`1000 x 1000`) up to 64 iterations per pixel in single precision.
+ * `#parallel` Mandelbrot escape-time benchmark evaluating 1,000,000 pixels
+ * (`1000 x 1000`) up to 64 iterations per pixel on CPU worker threads.
  *
  * Scope and Limitations:
- * - Dispatches 1,000,000 lanes via `Discrete.run` with variable-length inner
- *   iteration counts per pixel.
+ * - Dispatches 1,000,000 CPU lanes via value-returning `Parallel.run` into an
+ *   owned `array<u32>` with variable-length inner iteration counts per pixel.
  * - Prints elapsed nanoseconds and exact total iteration count for parity checks.
  *
  * Example:
@@ -42,46 +42,43 @@ class DiscreteMandelbrotBench {
      * Computes Mandelbrot escape iterations for pixel `gid` on a `width x width` grid.
      *
      * @param gid   global pixel index
-     * @param out   destination iteration count buffer
      * @param width grid side length
+     * @return escape iteration count in `0..64`
      */
-    #discrete
-    fn mandelKernel(u32 gid, u32[] out, u32 width) {
-        if (width == 0) return;
-        if (gid < out.len) {
-            u32 px = gid % width;
-            u32 py = gid / width;
-            i32 cr = -8192 + (i32) px * 12;
-            i32 ci = -6144 + (i32) py * 12;
-            i32 zr = 0;
-            i32 zi = 0;
-            u32 iter = 0;
-            while (iter < 64) {
-                i32 zr2 = (zr * zr) >> 12;
-                i32 zi2 = (zi * zi) >> 12;
-                if (zr2 + zi2 > 16384) break;
-                i32 nextR = zr2 - zi2 + cr;
-                i32 nextI = ((zr * zi) >> 11) + ci;
-                zr = nextR;
-                zi = nextI;
-                iter = iter + 1;
-            }
-            out[gid] = iter;
+    #parallel
+    u32 mandelKernel(u32 gid, u32 width) {
+        if (width == 0) return 0;
+        u32 px = gid % width;
+        u32 py = gid / width;
+        i32 cr = -8192 + (i32) px * 12;
+        i32 ci = -6144 + (i32) py * 12;
+        i32 zr = 0;
+        i32 zi = 0;
+        u32 iter = 0;
+        while (iter < 64) {
+            i32 zr2 = (zr * zr) >> 12;
+            i32 zi2 = (zi * zi) >> 12;
+            if (zr2 + zi2 > 16384) break;
+            i32 nextR = zr2 - zi2 + cr;
+            i32 nextI = ((zr * zi) >> 11) + ci;
+            zr = nextR;
+            zi = nextI;
+            iter = iter + 1;
         }
+        return iter;
     }
 
     /**
-     * Runs 1,000,000-pixel `#discrete` Mandelbrot and prints timing plus checksum.
+     * Runs 1,000,000-pixel `#parallel` Mandelbrot and prints timing plus checksum.
      *
      * @return 0 on success
      */
     i32 main() {
         u32 width = 1000;
         u32 count = width * width;
-        array<u32> out = Array(count);
 
         u64 t0 = System.monotonicNanos();
-        Discrete.run(DiscreteMandelbrotBench::mandelKernel, count, out, width);
+        array<u32> out = Parallel.run(mandelKernel, count, width);
         u64 elapsedNs = System.monotonicNanos() - t0;
 
         u64 checksum = 0;

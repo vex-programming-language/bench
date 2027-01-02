@@ -19,16 +19,17 @@
 #package vex.bench.math
 
 #import vex.lang.Console
+#import vex.lang.Math
 #import vex.lang.System
 
 
 /**
- * 64-bit bit-manipulation benchmark evaluating 1,000,000 SWAR popcount,
- * byte-swap, leading-zero, and trailing-zero operations.
+ * 64-bit bit-manipulation benchmark evaluating 1,000,000 hardware popcount,
+ * byte-swap, leading-zero, and trailing-zero operations via `Math` intrinsics.
  *
  * Scope and Limitations:
- * - Implements portable 64-bit SWAR popcount, bswap, clz, and ctz to expose
- *   shift/mask idiom recognition and instruction selection across backends.
+ * - Calls first-class handmade ARM64 `Math` bit intrinsics (`popcnt64`,
+ *   `bswap64`, `clz64`, `ctz64`).
  * - Prints elapsed nanoseconds and exact 64-bit checksum for parity checks.
  *
  * Example:
@@ -37,75 +38,6 @@
  * ```
  */
 class BitOpsBench {
-    /**
-     * Computes 64-bit population count via SWAR bit masks.
-     *
-     * @param x input 64-bit word
-     * @return number of set bits in `x`
-     */
-    u64 popcnt64(u64 x) {
-        u64 v = x - ((x >> 1) & 0x5555555555555555);
-        v = (v & 0x3333333333333333) + ((v >> 2) & 0x3333333333333333);
-        v = (v + (v >> 4)) & 0x0F0F0F0F0F0F0F0F;
-        return (v * 0x0101010101010101) >> 56;
-    }
-
-    /**
-     * Reverses the 8 bytes of a 64-bit word.
-     *
-     * @param x input 64-bit word
-     * @return byte-swapped 64-bit word
-     */
-    u64 bswap64(u64 x) {
-        u64 v = ((x & 0x00FF00FF00FF00FF) << 8) | ((x >> 8) & 0x00FF00FF00FF00FF);
-        v = ((v & 0x0000FFFF0000FFFF) << 16) | ((v >> 16) & 0x0000FFFF0000FFFF);
-        return (v << 32) | (v >> 32);
-    }
-
-    /**
-     * Counts leading zero bits of a non-zero 64-bit word via binary search.
-     *
-     * @param x non-zero 64-bit word
-     * @return leading zero count in `[0, 63]`
-     */
-    u64 clz64(u64 x) {
-        u64 n = 0;
-        u64 v = x;
-        if ((v >> 32) == 0) {
-            n = n + 32;
-            v = v << 32;
-        }
-        if ((v >> 48) == 0) {
-            n = n + 16;
-            v = v << 16;
-        }
-        if ((v >> 56) == 0) {
-            n = n + 8;
-            v = v << 8;
-        }
-        if ((v >> 60) == 0) {
-            n = n + 4;
-            v = v << 4;
-        }
-        if ((v >> 62) == 0) {
-            n = n + 2;
-            v = v << 2;
-        }
-        if ((v >> 63) == 0) n = n + 1;
-        return n;
-    }
-
-    /**
-     * Counts trailing zero bits of a non-zero 64-bit word using `x & -x`.
-     *
-     * @param x non-zero 64-bit word
-     * @return trailing zero count in `[0, 63]`
-     */
-    u64 ctz64(u64 x) {
-        u64 lowbit = x & (0 - x);
-        return BitOpsBench.popcnt64(lowbit - 1);
-    }
-
     /**
      * Runs 250,000 rounds of 4 bit operations (1,000,000 ops total) and prints timing plus checksum.
      *
@@ -118,10 +50,10 @@ class BitOpsBench {
         for (u32 i : [0, 250000]) {
             x = x * 6364136223846793005 + 1442695040888963407;
             u64 nz = x | 1;
-            u64 p = BitOpsBench.popcnt64(nz);
-            u64 b = BitOpsBench.bswap64(nz);
-            u64 lz = BitOpsBench.clz64(nz);
-            u64 tz = BitOpsBench.ctz64(nz);
+            u64 p = Math.popcnt64(nz);
+            u64 b = Math.bswap64(nz);
+            u64 lz = Math.clz64(nz);
+            u64 tz = Math.ctz64(nz);
             acc = acc + (b ^ ((p << 12) + (lz << 6) + tz));
         }
         u64 elapsedNs = System.monotonicNanos() - t0;

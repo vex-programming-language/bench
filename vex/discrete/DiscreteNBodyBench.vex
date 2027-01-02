@@ -19,18 +19,18 @@
 #package vex.bench.discrete
 
 #import vex.lang.Console
-#import vex.lang.Discrete
+#import vex.lang.Parallel
 #import vex.lang.Math
 #import vex.lang.System
 
 
 /**
- * `#discrete` N-body gravitational force benchmark evaluating 1,000,000
- * pairwise interactions (`1000` bodies x `1000` partners) in single precision.
+ * `#parallel` N-body gravitational force benchmark evaluating 1,000,000
+ * pairwise interactions (`1000` bodies x `1000` partners) on CPU worker threads.
  *
  * Scope and Limitations:
  * - Computes softened inverse-cube gravitational acceleration per body using
- *   structure-of-arrays (`px`, `py`, `pz`, `ax`, `ay`, `az`).
+ *   structure-of-arrays (`px`, `py`, `pz`, `ax`, `ay`, `az`) via `Parallel.run`.
  * - Prints elapsed nanoseconds and integer-quantized checksum for parity checks.
  *
  * Example:
@@ -51,7 +51,7 @@ class DiscreteNBodyBench {
      * @param az  destination Z accelerations
      * @param n   total body count
      */
-    #discrete
+    #parallel
     fn nbodyKernel(u32 gid, f32[] px, f32[] py, f32[] pz, f32[] ax, f32[] ay, f32[] az, u32 n) {
         if (gid < n && gid < px.len && gid < py.len && gid < pz.len && gid < ax.len && gid < ay.len && gid < az.len) {
             f32 xi = px[gid];
@@ -80,7 +80,7 @@ class DiscreteNBodyBench {
     }
 
     /**
-     * Runs 1,000,000 pairwise `#discrete` N-body force evaluations and prints timing plus checksum.
+     * Runs 1,000,000 pairwise `#parallel` N-body force evaluations and prints timing plus checksum.
      *
      * @return 0 on success
      */
@@ -102,7 +102,7 @@ class DiscreteNBodyBench {
         }
 
         u64 t0 = System.monotonicNanos();
-        Discrete.run(DiscreteNBodyBench::nbodyKernel, n, px, py, pz, ax, ay, az, n);
+        Parallel.run(DiscreteNBodyBench::nbodyKernel, n, px, py, pz, ax, ay, az, n);
         u64 elapsedNs = System.monotonicNanos() - t0;
 
         f64 sum = 0.0d;

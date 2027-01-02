@@ -19,40 +19,42 @@
 #package vex.bench.gpu
 
 #import vex.lang.Console
-#import vex.lang.Discrete
+#import vex.lang.Parallel
 #import vex.lang.System
 
 
 /**
- * `#discrete` compute/shader kernel benchmark dispatching a SAXPY + lighting
- * shading kernel across 262,144 elements via `Discrete.run`.
+ * `#parallel` CPU compute benchmark dispatching a SAXPY + lighting
+ * shading kernel across 262,144 elements via value-returning `Parallel.run`.
  *
  * Scope and Limitations:
- * - Exercises `#discrete` shader kernel compilation and `Discrete.run` dispatch
- *   (Metal GPU or CPU software-lane fallback depending on build flags).
+ * - Exercises CPU-only `#parallel` kernel execution and value-returning
+ *   `array<f32> out = Parallel.run(...)` (8 worker threads by default, zero GPU
+ *   driver/shader path).
  * - Prints elapsed nanoseconds and truncated integer checksum for `bench/run_bench.py`.
  *
  * Example:
  * ```vex
- * vexc build -O2 -o /tmp/shader_bench bench/gpu/ShaderComputeBench.vex
+ * vexc build -O2 -o /tmp/shader_bench bench/vex/gpu/ShaderComputeBench.vex
  * ```
  */
 class ShaderComputeBench {
     /**
-     * Per-element `#discrete` shading kernel computing `out[i] = a[i] * gain + b[i]`.
+     * Per-element `#parallel` shading kernel computing `(a[i] * gain + b[i]) * 0.5 + 1.0`.
      *
      * @param gid  global compute lane index
      * @param a    input channel A
      * @param b    input channel B
-     * @param out  destination shaded output buffer
      * @param gain scalar lighting gain
+     * @return shaded output value
      */
-    #discrete
-    fn shadeKernel(u32 gid, f32[] a, f32[] b, f32[] out, f32 gain) {
-        if (gid < a.len && gid < b.len && gid < out.len) {
+    #parallel
+    f32 shadeKernel(u32 gid, f32[] a, f32[] b, f32 gain) {
+        if (gid < a.len && gid < b.len) {
             f32 v = a[gid] * gain + b[gid];
-            out[gid] = v * 0.5f + 1.0f;
+            return v * 0.5f + 1.0f;
         }
+        return 0.0f;
     }
 
     /**
@@ -65,16 +67,15 @@ class ShaderComputeBench {
         u32 count = 262144;
         array<f32> a = Array(count);
         array<f32> b = Array(count);
-        array<f32> out = Array(count);
         for (u32 i : [0, count]) {
             a[i] = (f32) (i & 255) * 0.0625f;
             b[i] = (f32) ((i + 17) & 255) * 0.125f;
-            out[i] = 0.0f;
         }
 
         u64 t0 = System.monotonicNanos();
-        for (u32 frame : [0, 16]) {
-            Discrete.run(ShaderComputeBench::shadeKernel, count, a, b, out, 1.5f);
+        array<f32> out = Parallel.run(shadeKernel, count, a, b, 1.5f);
+        for (u32 frame : [0, 15]) {
+            deconstruct(out ? Parallel.run(shadeKernel, count, a, b, 1.5f));
         }
         u64 elapsedNs = System.monotonicNanos() - t0;
 

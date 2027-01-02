@@ -1,0 +1,155 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.buffer
+
+#import vex.error.IoError
+#import vex.io.File
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Chunked streaming file-and-buffer pipeline benchmark reading a 4 MiB file
+ * in 64 KiB chunks, transforming each chunk in place, folding a rolling
+ * checksum, and writing to an output file across 4 rounds (16 MiB read +
+ * 16 MiB transform + 16 MiB write).
+ *
+ * Scope and Limitations:
+ * - Uses `File.openRead`, `File.create`, `File.readBytes`, and `File.write`
+ *   with a reusable 64 KiB `array<u8>` buffer (zero per-chunk allocations).
+ * - Measures OS page-cache streaming throughput + in-place byte transform.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/stream_pipeline bench/vex/buffer/StreamPipelineBench.vex
+ * ```
+ */
+class StreamPipelineBench {
+    /**
+     * Transforms `n` bytes of `chunk` in place using `chunkKey` and returns a
+     * 64-bit rolling checksum of the transformed bytes.
+     *
+     * @param chunk    reusable 64 KiB byte buffer
+     * @param n        active byte count in `chunk`
+     * @param chunkKey per-chunk XOR mask
+     * @return 64-bit rolling checksum
+     */
+    u64 transformChunk(#bounded u8[] chunk, u32 n, u32 chunkKey) {
+        u64 acc = 0;
+        u32 mask = chunkKey & 255;
+        for (u32 i : [0, n]) {
+            u32 v = (((u32) chunk[i] ^ mask) + 17) & 255;
+            chunk[i] = (u8) v;
+            acc = acc * 31 + (u64) v;
+        }
+        return acc;
+    }
+
+    /**
+     * Executes 4 rounds of 4 MiB chunked read -> transform -> write streaming
+     * and prints elapsed nanoseconds plus checksum.
+     *
+     * @return 0 on success, 1 on I/O failure
+     */
+    i32 main() {
+        string inPath = "/tmp/vex_bench_pipe_in_vex.bin";
+        string outPath = "/tmp/vex_bench_pipe_out_vex.bin";
+        bytes chunkSize = 65536;
+        u32 chunksPerRound = 64;
+        array<u8> chunk = Array(chunkSize);
+        if (chunk.len < chunkSize) return 1;
+
+        bool ok = true;
+        coexist<File, IoError> initRes = File.create(inPath);
+        switch (initRes) {
+            case File wf: {
+                for (u32 c : [0, chunksPerRound]) {
+                    for (bytes i : [0, chunkSize]) {
+                        chunk[i] = (u8) (((i * 19 + (bytes) c * 7 + 3) ^ (i >> 4)) & 255);
+                    }
+                    i64 w = wf.write(chunk[0, chunkSize]);
+                    if (w != (i64) chunkSize) {
+                        ok = false;
+                        break;
+                    }
+                }
+                wf.close();
+            }
+            case IoError err: {
+                ok = false;
+            }
+        }
+
+        u64 t0 = System.monotonicNanos();
+        u64 totalAcc = 0;
+        u64 totalBytes = 0;
+        if (ok) {
+            for (u32 round : [0, 4]) {
+                coexist<File, IoError> rRes = File.openRead(inPath);
+                coexist<File, IoError> wRes = File.create(outPath);
+                switch (rRes) {
+                    case File rf: {
+                        switch (wRes) {
+                            case File wf: {
+                                u32 cIdx = 0;
+                                while (true) {
+                                    i64 got = rf.readBytes(chunk[0, chunkSize], chunkSize);
+                                    if (got <= 0) break;
+                                    u32 n = (u32) got;
+                                    if (n <= chunk.len) {
+                                        u8[] sliceView = chunk[0, n];
+                                        if (n <= sliceView.len) {
+                                            totalAcc = totalAcc ^ StreamPipelineBench.transformChunk(sliceView, n, cIdx + round * 13);
+                                        }
+                                        i64 put = wf.write(sliceView);
+                                        if (put != got) {
+                                            ok = false;
+                                            break;
+                                        }
+                                    }
+                                    totalBytes = totalBytes + (u64) got;
+                                    cIdx = cIdx + 1;
+                                }
+                                wf.close();
+                            }
+                            case IoError err: {
+                                ok = false;
+                            }
+                        }
+                        rf.close();
+                    }
+                    case IoError err: {
+                        ok = false;
+                    }
+                }
+                if (!ok) break;
+            }
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        File.remove(inPath);
+        File.remove(outPath);
+        deconstruct(chunk);
+
+        u64 check = totalAcc ^ totalBytes;
+        Console.println(elapsedNs);
+        Console.println(check);
+        return (ok && totalBytes == 16777216) ? 0 : 1;
+    }
+}

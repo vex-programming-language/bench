@@ -1,0 +1,166 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.string
+
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Line-oriented literal pattern `grep` benchmark scanning 8 MiB of structured
+ * ASCII log lines (4 passes x 32,768 lines x 64 bytes) for `"ERROR_CODE:"`.
+ *
+ * Scope and Limitations:
+ * - Synthesizes deterministic log lines containing true matches (`1` in `17`
+ *   lines) and near-miss prefixes (`"ERROR_CODX:"`, `"ERRO_CODE:"`).
+ * - Accumulates match count, line-number + column offset checksum, and trailing
+ *   4-byte error code hash.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/grep_scan bench/vex/string/GrepScanBench.vex
+ * ```
+ */
+class GrepScanBench {
+    /**
+     * Scans `buf` line-by-line for the 11-byte literal `needle` and returns a
+     * deterministic checksum of matched lines, column offsets, and payloads.
+     *
+     * @param buf    newline-delimited ASCII log buffer
+     * @param needle 11-byte literal pattern (`"ERROR_CODE:"`)
+     * @return 64-bit match checksum
+     */
+    u64 grepPass(u8[] buf, u8[] needle) {
+        u32 n = (u32) buf.len;
+        u32 m = (u32) needle.len;
+        if (m < 11 || needle.len < 11 || n < m || (bytes) n > buf.len) return 0;
+        u8 first = needle[0];
+        u8 last = needle[10];
+        u64 lineNum = 1;
+        u32 lineStart = 0;
+        u64 acc = 0;
+        u32 i = 0;
+        while (i < n) {
+            u32 end = i;
+            while (end < n && (bytes) end < buf.len && buf[end] != 10) {
+                end = end + 1;
+            }
+            if (end >= lineStart + m && end <= n) {
+                u32 lim = end - m + 1;
+                u32 p = lineStart;
+                while (p < lim) {
+                    if ((bytes) p < buf.len && (bytes) (p + 10) < buf.len && buf[p] == first && buf[p + 10] == last) {
+                        bool eq = true;
+                        for (u32 k : [1, 10]) {
+                            if ((bytes) (p + k) < buf.len && buf[p + k] != needle[k]) {
+                                eq = false;
+                                break;
+                            }
+                        }
+                        if (eq) {
+                            u32 col = p - lineStart;
+                            u64 code = 0;
+                            if (p + m + 3 < end && (bytes) (p + m) < buf.len &&
+                                (bytes) (p + m + 1) < buf.len &&
+                                (bytes) (p + m + 2) < buf.len &&
+                                (bytes) (p + m + 3) < buf.len) {
+                                code = ((u64) buf[p + m] << 24) |
+                                       ((u64) buf[p + m + 1] << 16) |
+                                       ((u64) buf[p + m + 2] << 8) |
+                                       (u64) buf[p + m + 3];
+                            }
+                            acc = acc + lineNum * 31 + (u64) col + code;
+                            break;
+                        }
+                    }
+                    p = p + 1;
+                }
+            }
+            lineNum = lineNum + 1;
+            i = end + 1;
+            lineStart = i;
+        }
+        return acc;
+    }
+
+    /**
+     * Builds a 2 MiB deterministic log buffer, runs 4 grep passes (8 MiB total),
+     * and prints elapsed nanoseconds and checksum.
+     *
+     * @return 0 on success
+     */
+    i32 main() {
+        u32 lines = 32768;
+        u32 lineLen = 64;
+        u32 total = lines * lineLen;
+        array<u8> buf = Array(total);
+        array<u8> needle = Array(11);
+        if (buf.len < total || needle.len < 11) return 1;
+
+        needle[0] = 69;
+        needle[1] = 82;
+        needle[2] = 82;
+        needle[3] = 79;
+        needle[4] = 82;
+        needle[5] = 95;
+        needle[6] = 67;
+        needle[7] = 79;
+        needle[8] = 68;
+        needle[9] = 69;
+        needle[10] = 58;
+
+        for (u32 ln : [0, lines]) {
+            u32 base = ln * lineLen;
+            for (u32 c : [0, lineLen - 1]) {
+                buf[base + c] = (u8) (97 + ((ln + c * 7) % 26));
+            }
+            buf[base + lineLen - 1] = 10;
+            u32 pos = base + 12 + (ln & 15);
+            if (ln % 17 == 0) {
+                for (u32 k : [0, 11]) {
+                    buf[pos + k] = needle[k];
+                }
+                buf[pos + 11] = (u8) (48 + ((ln / 17) % 10));
+                buf[pos + 12] = (u8) (48 + ((ln / 170) % 10));
+                buf[pos + 13] = (u8) (48 + ((ln / 1700) % 10));
+                buf[pos + 14] = (u8) (48 + (ln & 7));
+            } else if (ln % 17 == 5) {
+                for (u32 k : [0, 11]) {
+                    buf[pos + k] = needle[k];
+                }
+                buf[pos + 9] = 88;
+            }
+        }
+
+        u8[] bufView = buf[0, total];
+        u8[] needleView = needle[0, 11];
+        u64 t0 = System.monotonicNanos();
+        u64 acc = 0;
+        for (u32 pass : [0, 4]) {
+            acc = acc ^ (GrepScanBench.grepPass(bufView, needleView) + (u64) pass * 17);
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        deconstruct(buf);
+        deconstruct(needle);
+        Console.println(elapsedNs);
+        Console.println(acc);
+        return 0;
+    }
+}

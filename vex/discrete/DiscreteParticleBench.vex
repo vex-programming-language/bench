@@ -19,17 +19,17 @@
 #package vex.bench.discrete
 
 #import vex.lang.Console
-#import vex.lang.Discrete
+#import vex.lang.Parallel
 #import vex.lang.System
 
 
 /**
- * `#discrete` particle physics benchmark integrating 1,000,000 particle updates
- * (250,000 particles x 4 Euler steps with gravity and floor bounce) in `f32`.
+ * `#parallel` particle physics benchmark integrating 1,000,000 particle updates
+ * (250,000 particles x 4 Euler steps with gravity and floor bounce) on CPU threads.
  *
  * Scope and Limitations:
  * - Updates structure-of-arrays position/velocity buffers (`px`, `py`, `vx`, `vy`)
- *   via `Discrete.run` across 4 frames.
+ *   via `Parallel.run` across 4 frames.
  * - Prints elapsed nanoseconds and integer-quantized checksum for parity checks.
  *
  * Example:
@@ -48,7 +48,7 @@ class DiscreteParticleBench {
      * @param vy  particle Y velocities
      * @param dt  integration timestep
      */
-    #discrete
+    #parallel
     fn stepKernel(u32 gid, f32[] px, f32[] py, f32[] vx, f32[] vy, f32 dt) {
         if (gid < px.len && gid < py.len && gid < vx.len && gid < vy.len) {
             f32 nvx = vx[gid] * 0.995f;
@@ -86,7 +86,7 @@ class DiscreteParticleBench {
 
         u64 t0 = System.monotonicNanos();
         for (u32 step : [0, 4]) {
-            Discrete.run(DiscreteParticleBench::stepKernel, n, px, py, vx, vy, 0.016f);
+            Parallel.run(DiscreteParticleBench::stepKernel, n, px, py, vx, vy, 0.016f);
         }
         u64 elapsedNs = System.monotonicNanos() - t0;
 

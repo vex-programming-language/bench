@@ -19,17 +19,19 @@
 #package vex.bench.discrete
 
 #import vex.lang.Console
-#import vex.lang.Discrete
+#import vex.lang.Parallel
 #import vex.lang.System
 
 
 /**
- * `#discrete` 3x3 box-blur stencil benchmark filtering 1,000,000 pixels
- * (`1000 x 1000`) in single precision.
+ * `#parallel` 3x3 box-blur stencil benchmark filtering 1,000,000 pixels
+ * (`1000 x 1000`) in single precision on CPU worker threads.
  *
  * Scope and Limitations:
  * - Interior pixels average their 9-pixel 3x3 neighborhood; border pixels copy
  *   their source value directly to keep indexing branch-minimal and deterministic.
+ * - Dispatches 1,000,000 CPU lanes via value-returning `Parallel.run` into an
+ *   owned `array<f32>` (8 threads default).
  * - Prints elapsed nanoseconds and integer-quantized checksum for parity checks.
  *
  * Example:
@@ -43,32 +45,28 @@ class DiscreteBlurBench {
      *
      * @param gid   global pixel index
      * @param src   input grayscale image buffer
-     * @param dst   destination blurred image buffer
      * @param width image width and height
+     * @return blurred pixel value
      */
-    #discrete
-    fn blurKernel(u32 gid, f32[] src, f32[] dst, u32 width) {
-        if (width == 0) return;
-        if (gid < src.len && gid < dst.len) {
-            u32 x = gid % width;
-            u32 y = gid / width;
-            if (x == 0 || y == 0 || x + 1 >= width || y + 1 >= width) {
-                dst[gid] = src[gid];
-            } else {
-                u32 up = gid - width;
-                u32 dn = gid + width;
-                if (up >= 1 && up + 1 < src.len && gid >= 1 && gid + 1 < src.len && dn >= 1 && dn + 1 < src.len) {
-                    f32 sum = src[up - 1] + src[up] + src[up + 1]
-                        + src[gid - 1] + src[gid] + src[gid + 1]
-                        + src[dn - 1] + src[dn] + src[dn + 1];
-                    dst[gid] = sum * 0.125f;
-                }
-            }
+    #parallel
+    f32 blurKernel(u32 gid, f32[] src, u32 width) {
+        if (width == 0 || gid >= src.len) return 0.0f;
+        u32 x = gid % width;
+        u32 y = gid / width;
+        if (x == 0 || y == 0 || x + 1 >= width || y + 1 >= width) return src[gid];
+        u32 up = gid - width;
+        u32 dn = gid + width;
+        if (up >= 1 && up + 1 < src.len && gid >= 1 && gid + 1 < src.len && dn >= 1 && dn + 1 < src.len) {
+            f32 sum = src[up - 1] + src[up] + src[up + 1]
+                + src[gid - 1] + src[gid] + src[gid + 1]
+                + src[dn - 1] + src[dn] + src[dn + 1];
+            return sum * 0.125f;
         }
+        return 0.0f;
     }
 
     /**
-     * Runs 1,000,000-pixel `#discrete` 3x3 box blur and prints timing plus checksum.
+     * Runs 1,000,000-pixel `#parallel` 3x3 box blur and prints timing plus checksum.
      *
      * @return 0 on success
      */
@@ -76,14 +74,12 @@ class DiscreteBlurBench {
         u32 width = 1000;
         u32 count = width * width;
         array<f32> src = Array(count);
-        array<f32> dst = Array(count);
         for (u32 i : [0, count]) {
             src[i] = (f32) ((i * 19 + 3) & 255) * 0.00390625f;
-            dst[i] = 0.0f;
         }
 
         u64 t0 = System.monotonicNanos();
-        Discrete.run(DiscreteBlurBench::blurKernel, count, src, dst, width);
+        array<f32> dst = Parallel.run(blurKernel, count, src, width);
         u64 elapsedNs = System.monotonicNanos() - t0;
 
         i64 checksum = 0;

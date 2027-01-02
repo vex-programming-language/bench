@@ -1,0 +1,130 @@
+/*
+ * Copyright (c) 2026 vexgraph
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ */
+
+#package vex.bench.filesys
+
+#import vex.error.IoError
+#import vex.io.File
+#import vex.lang.Console
+#import vex.lang.System
+
+
+/**
+ * Random block-level `pread` benchmark performing 4,096 deterministic
+ * LCG-indexed 4 KiB positional reads (16 MiB total) over a 4 MiB binary file.
+ *
+ * Scope and Limitations:
+ * - Uses `File.preadBytes` into a single reusable 4 KiB buffer (zero per-read
+ *   heap allocations, zero extra `lseek` syscalls).
+ * - Measures OS page-cache random block I/O + byte checksum fold.
+ *
+ * Example:
+ * ```vex
+ * vexc build -o /tmp/random_pread bench/vex/filesys/RandomPreadBench.vex
+ * ```
+ */
+class RandomPreadBench {
+    /**
+     * Folds a 64-bit sum over a 4 KiB page buffer.
+     *
+     * @param page bounded page buffer
+     * @param n    valid byte count
+     * @return 64-bit page sum
+     */
+    u64 sumPage(#bounded u8[] page, u32 n) {
+        u64 s = 0;
+        for (u32 i : [0, n]) {
+            s = s + (u64) page[i] * (u64) ((i & 63) + 1);
+        }
+        return s;
+    }
+
+    /**
+     * Writes a 4 MiB file, executes 4,096 random 4 KiB `preadBytes` reads,
+     * removes the temp file, and prints elapsed nanoseconds plus checksum.
+     *
+     * @return 0 on success, 1 on I/O failure
+     */
+    i32 main() {
+        string path = "/tmp/vex_bench_rpread_vex.bin";
+        bytes pageSize = 4096;
+        u32 totalPages = 1024;
+        array<u8> page = Array(pageSize);
+        if (page.len < pageSize) return 1;
+
+        bool ok = true;
+        coexist<File, IoError> initRes = File.create(path);
+        switch (initRes) {
+            case File wf: {
+                for (u32 p : [0, totalPages]) {
+                    for (bytes i : [0, pageSize]) {
+                        page[i] = (u8) (((i * 23 + (bytes) p * 11 + 5) ^ (i >> 3)) & 255);
+                    }
+                    if (wf.write(page[0, pageSize]) != (i64) pageSize) {
+                        ok = false;
+                        break;
+                    }
+                }
+                wf.close();
+            }
+            case IoError err: {
+                ok = false;
+            }
+        }
+
+        u64 t0 = System.monotonicNanos();
+        u64 acc = 0;
+        u64 totalBytes = 0;
+        if (ok) {
+            coexist<File, IoError> rRes = File.openRead(path);
+            switch (rRes) {
+                case File rf: {
+                    u64 rng = 987654321;
+                    for (u32 iter : [0, 4096]) {
+                        rng = (rng * 6364136223846793005 + 1442695040888963407);
+                        u64 pg = (rng >> 32) & 1023;
+                        i64 off = (i64) (pg * 4096);
+                        i64 got = rf.preadBytes(page[0, pageSize], pageSize, off);
+                        if (got != (i64) pageSize) {
+                            ok = false;
+                            break;
+                        }
+                        totalBytes = totalBytes + (u64) got;
+                        u8[] pageView = page[0, pageSize];
+                        if (4096 <= pageView.len) {
+                            acc = acc + RandomPreadBench.sumPage(pageView, 4096);
+                        }
+                    }
+                    rf.close();
+                }
+                case IoError err: {
+                    ok = false;
+                }
+            }
+        }
+        u64 elapsedNs = System.monotonicNanos() - t0;
+
+        File.remove(path);
+        deconstruct(page);
+
+        u64 check = acc ^ totalBytes;
+        Console.println(elapsedNs);
+        Console.println(check);
+        return (ok && totalBytes == 16777216) ? 0 : 1;
+    }
+}
