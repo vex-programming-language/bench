@@ -1,0 +1,1353 @@
+{
+  "host": {
+    "timestamp_unix": 1798732003,
+    "arch": "arm64",
+    "os": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+    "runs": 3,
+    "warmup": 1,
+    "unified": true
+  },
+  "wall_ms": {
+    "vex": 1182.2,
+    "c23": 870.7,
+    "rust": 910.3,
+    "java": 6659.3
+  },
+  "suites": [
+    {
+      "category": "math",
+      "name": "AddBench",
+      "vex_ms": 1.643,
+      "c23_ms": 0.73,
+      "rust_ms": 0.749,
+      "java_ms": 0.689,
+      "parity": true,
+      "checksums": {
+        "vex": "511587112",
+        "c23": "511587112",
+        "rust": "511587112",
+        "java": "511587112"
+      }
+    },
+    {
+      "category": "math",
+      "name": "StatsBench",
+      "vex_ms": 5.847,
+      "c23_ms": 5.057,
+      "rust_ms": 4.996,
+      "java_ms": 4.982,
+      "parity": true,
+      "checksums": {
+        "vex": "584493",
+        "c23": "584493",
+        "rust": "584493",
+        "java": "584493"
+      }
+    },
+    {
+      "category": "math",
+      "name": "MatrixBench",
+      "vex_ms": 2.995,
+      "c23_ms": 1.806,
+      "rust_ms": 1.785,
+      "java_ms": 2.786,
+      "parity": true,
+      "checksums": {
+        "vex": "54194520",
+        "c23": "54194520",
+        "rust": "54194520",
+        "java": "54194520"
+      }
+    },
+    {
+      "category": "math",
+      "name": "SinCosBench",
+      "vex_ms": 4.106,
+      "c23_ms": 4.152,
+      "rust_ms": 4.088,
+      "java_ms": 6.56,
+      "parity": true,
+      "checksums": {
+        "vex": "742059",
+        "c23": "742059",
+        "rust": "742059",
+        "java": "742059"
+      }
+    },
+    {
+      "category": "math",
+      "name": "SqrtBench",
+      "vex_ms": 1.619,
+      "c23_ms": 0.735,
+      "rust_ms": 0.731,
+      "java_ms": 0.801,
+      "parity": true,
+      "checksums": {
+        "vex": "2135965343",
+        "c23": "2135965343",
+        "rust": "2135965343",
+        "java": "2135965343"
+      }
+    },
+    {
+      "category": "math",
+      "name": "ExpLogBench",
+      "vex_ms": 5.24,
+      "c23_ms": 4.174,
+      "rust_ms": 4.152,
+      "java_ms": 7.56,
+      "parity": true,
+      "checksums": {
+        "vex": "383931710",
+        "c23": "383931710",
+        "rust": "383931710",
+        "java": "383931710"
+      }
+    },
+    {
+      "category": "math",
+      "name": "PowBench",
+      "vex_ms": 6.258,
+      "c23_ms": 6.597,
+      "rust_ms": 6.656,
+      "java_ms": 23.752,
+      "parity": true,
+      "checksums": {
+        "vex": "413665125",
+        "c23": "413665125",
+        "rust": "413665125",
+        "java": "413665125"
+      }
+    },
+    {
+      "category": "math",
+      "name": "Atan2Bench",
+      "vex_ms": 4.686,
+      "c23_ms": 6.751,
+      "rust_ms": 6.684,
+      "java_ms": 6.372,
+      "parity": true,
+      "checksums": {
+        "vex": "-60415",
+        "c23": "-60415",
+        "rust": "-60415",
+        "java": "-60415"
+      }
+    },
+    {
+      "category": "math",
+      "name": "FmaBench",
+      "vex_ms": 0.682,
+      "c23_ms": 0.306,
+      "rust_ms": 0.489,
+      "java_ms": 0.62,
+      "parity": true,
+      "checksums": {
+        "vex": "16073480",
+        "c23": "16073480",
+        "rust": "16073480",
+        "java": "16073480"
+      }
+    },
+    {
+      "category": "math",
+      "name": "IntDivModBench",
+      "vex_ms": 1.355,
+      "c23_ms": 1.387,
+      "rust_ms": 1.37,
+      "java_ms": 0.84,
+      "parity": true,
+      "checksums": {
+        "vex": "1989984408911963697",
+        "c23": "1989984408911963697",
+        "rust": "1989984408911963697",
+        "java": "1989984408911963697"
+      }
+    },
+    {
+      "category": "math",
+      "name": "BitOpsBench",
+      "vex_ms": 1.682,
+      "c23_ms": 0.658,
+      "rust_ms": 0.86,
+      "java_ms": 0.563,
+      "parity": true,
+      "checksums": {
+        "vex": "14077027947140245485",
+        "c23": "14077027947140245485",
+        "rust": "14077027947140245485",
+        "java": "14077027947140245485"
+      }
+    },
+    {
+      "category": "math",
+      "name": "FixedPointBench",
+      "vex_ms": 4.158,
+      "c23_ms": 2.924,
+      "rust_ms": 2.941,
+      "java_ms": 1.702,
+      "parity": true,
+      "checksums": {
+        "vex": "-83107615",
+        "c23": "-83107615",
+        "rust": "-83107615",
+        "java": "-83107615"
+      }
+    },
+    {
+      "category": "math",
+      "name": "ComplexFftBench",
+      "vex_ms": 3.095,
+      "c23_ms": 1.165,
+      "rust_ms": 1.295,
+      "java_ms": 2.66,
+      "parity": true,
+      "checksums": {
+        "vex": "7196159",
+        "c23": "7196159",
+        "rust": "7196159",
+        "java": "7196159"
+      }
+    },
+    {
+      "category": "math",
+      "name": "RaySphereBench",
+      "vex_ms": 1.668,
+      "c23_ms": 1.3,
+      "rust_ms": 1.748,
+      "java_ms": 1.618,
+      "parity": true,
+      "checksums": {
+        "vex": "29632712",
+        "c23": "29632712",
+        "rust": "29632712",
+        "java": "29632712"
+      }
+    },
+    {
+      "category": "alloc",
+      "name": "AllocBench",
+      "vex_ms": 3.296,
+      "c23_ms": 10.385,
+      "rust_ms": 12.301,
+      "java_ms": 0.367,
+      "parity": true,
+      "checksums": {
+        "vex": "9266351896032",
+        "c23": "9266351896032",
+        "rust": "9266351896032",
+        "java": "9266351896032"
+      }
+    },
+    {
+      "category": "alloc",
+      "name": "AllocEscapeBench",
+      "vex_ms": 11.729,
+      "c23_ms": 12.895,
+      "rust_ms": 14.861,
+      "java_ms": 6.285,
+      "parity": true,
+      "checksums": {
+        "vex": "9266351896032",
+        "c23": "9266351896032",
+        "rust": "9266351896032",
+        "java": "9266351896032"
+      }
+    },
+    {
+      "category": "alloc",
+      "name": "ArenaBumpBench",
+      "vex_ms": 2.357,
+      "c23_ms": 1.553,
+      "rust_ms": 1.78,
+      "java_ms": 1.123,
+      "parity": true,
+      "checksums": {
+        "vex": "16853543001357399572",
+        "c23": "16853543001357399572",
+        "rust": "16853543001357399572",
+        "java": "16853543001357399572"
+      }
+    },
+    {
+      "category": "sort",
+      "name": "SortBench",
+      "vex_ms": 8.16,
+      "c23_ms": 4.047,
+      "rust_ms": 3.959,
+      "java_ms": 5.434,
+      "parity": true,
+      "checksums": {
+        "vex": "6441102484",
+        "c23": "6441102484",
+        "rust": "6441102484",
+        "java": "6441102484"
+      }
+    },
+    {
+      "category": "structures",
+      "name": "HashMapBench",
+      "vex_ms": 9.355,
+      "c23_ms": 7.125,
+      "rust_ms": 7.352,
+      "java_ms": 6.92,
+      "parity": true,
+      "checksums": {
+        "vex": "2124997250000",
+        "c23": "2124997250000",
+        "rust": "2124997250000",
+        "java": "2124997250000"
+      }
+    },
+    {
+      "category": "string",
+      "name": "StringScanBench",
+      "vex_ms": 2.371,
+      "c23_ms": 1.177,
+      "rust_ms": 1.161,
+      "java_ms": 1.161,
+      "parity": true,
+      "checksums": {
+        "vex": "6779783840301510404",
+        "c23": "6779783840301510404",
+        "rust": "6779783840301510404",
+        "java": "6779783840301510404"
+      }
+    },
+    {
+      "category": "string",
+      "name": "Utf8DecodeBench",
+      "vex_ms": 1.03,
+      "c23_ms": 0.341,
+      "rust_ms": 0.338,
+      "java_ms": 0.653,
+      "parity": true,
+      "checksums": {
+        "vex": "13732243008",
+        "c23": "13732243008",
+        "rust": "13732243008",
+        "java": "13732243008"
+      }
+    },
+    {
+      "category": "crypto",
+      "name": "HashBench",
+      "vex_ms": 5.118,
+      "c23_ms": 3.836,
+      "rust_ms": 3.849,
+      "java_ms": 3.839,
+      "parity": true,
+      "checksums": {
+        "vex": "1487475970001064087",
+        "c23": "1487475970001064087",
+        "rust": "1487475970001064087",
+        "java": "1487475970001064087"
+      }
+    },
+    {
+      "category": "buffer",
+      "name": "BufferBench",
+      "vex_ms": 1.736,
+      "c23_ms": 0.749,
+      "rust_ms": 0.769,
+      "java_ms": 1.346,
+      "parity": true,
+      "checksums": {
+        "vex": "14021411357167384320",
+        "c23": "14021411357167384320",
+        "rust": "14021411357167384320",
+        "java": "14021411357167384320"
+      }
+    },
+    {
+      "category": "buffer",
+      "name": "RingBufferBench",
+      "vex_ms": 0.222,
+      "c23_ms": 0.218,
+      "rust_ms": 0.215,
+      "java_ms": 1.011,
+      "parity": true,
+      "checksums": {
+        "vex": "8627272395661142240",
+        "c23": "8627272395661142240",
+        "rust": "8627272395661142240",
+        "java": "8627272395661142240"
+      }
+    },
+    {
+      "category": "buffer",
+      "name": "MemcpyStrideBench",
+      "vex_ms": 6.358,
+      "c23_ms": 1.54,
+      "rust_ms": 1.627,
+      "java_ms": 9.305,
+      "parity": true,
+      "checksums": {
+        "vex": "2212686659386960832",
+        "c23": "2212686659386960832",
+        "rust": "2212686659386960832",
+        "java": "2212686659386960832"
+      }
+    },
+    {
+      "category": "buffer",
+      "name": "UnalignedReadBench",
+      "vex_ms": 1.59,
+      "c23_ms": 1.112,
+      "rust_ms": 0.364,
+      "java_ms": 1.288,
+      "parity": true,
+      "checksums": {
+        "vex": "54043472567955072",
+        "c23": "54043472567955072",
+        "rust": "54043472567955072",
+        "java": "54043472567955072"
+      }
+    },
+    {
+      "category": "buffer",
+      "name": "SoaVsAosBench",
+      "vex_ms": 1.712,
+      "c23_ms": 0.776,
+      "rust_ms": 0.752,
+      "java_ms": 2.798,
+      "parity": true,
+      "checksums": {
+        "vex": "62999776",
+        "c23": "62999776",
+        "rust": "62999776",
+        "java": "62999776"
+      }
+    },
+    {
+      "category": "image",
+      "name": "ImageBlendBench",
+      "vex_ms": 2.483,
+      "c23_ms": 0.919,
+      "rust_ms": 0.876,
+      "java_ms": 3.187,
+      "parity": true,
+      "checksums": {
+        "vex": "125226471",
+        "c23": "125226471",
+        "rust": "125226471",
+        "java": "125226471"
+      }
+    },
+    {
+      "category": "io",
+      "name": "ConsolePrintBench",
+      "vex_ms": 2.561,
+      "c23_ms": 21.602,
+      "rust_ms": 15.652,
+      "java_ms": 10.479,
+      "parity": true,
+      "checksums": {
+        "vex": "1000000",
+        "c23": "1000000",
+        "rust": "1000000",
+        "java": "1000000"
+      }
+    },
+    {
+      "category": "cpu",
+      "name": "BoundedSumBench",
+      "vex_ms": 5.901,
+      "c23_ms": 1.597,
+      "rust_ms": 2.134,
+      "java_ms": 6.857,
+      "parity": true,
+      "checksums": {
+        "vex": "8586545984",
+        "c23": "8586545984",
+        "rust": "8586545984",
+        "java": "8586545984"
+      }
+    },
+    {
+      "category": "concurrent",
+      "name": "ThreadParallelBench",
+      "vex_ms": 4.24,
+      "c23_ms": 3.493,
+      "rust_ms": 3.584,
+      "java_ms": 3.684,
+      "parity": true,
+      "checksums": {
+        "vex": "9520257055675232404",
+        "c23": "9520257055675232404",
+        "rust": "9520257055675232404",
+        "java": "9520257055675232404"
+      }
+    },
+    {
+      "category": "concurrent",
+      "name": "AtomicBench",
+      "vex_ms": 10.526,
+      "c23_ms": 9.929,
+      "rust_ms": 9.305,
+      "java_ms": 9.055,
+      "parity": true,
+      "checksums": {
+        "vex": "1000000",
+        "c23": "1000000",
+        "rust": "1000000",
+        "java": "1000000"
+      }
+    },
+    {
+      "category": "filesys",
+      "name": "FilesysBench",
+      "vex_ms": 20.032,
+      "c23_ms": 18.373,
+      "rust_ms": 17.625,
+      "java_ms": 28.899,
+      "parity": true,
+      "checksums": {
+        "vex": "33554432",
+        "c23": "33554432",
+        "rust": "33554432",
+        "java": "33554432"
+      }
+    },
+    {
+      "category": "time",
+      "name": "TimeBench",
+      "vex_ms": 3.589,
+      "c23_ms": 22.254,
+      "rust_ms": 20.742,
+      "java_ms": 11.636,
+      "parity": true,
+      "checksums": {
+        "vex": "1000000",
+        "c23": "1000000",
+        "rust": "1000000",
+        "java": "1000000"
+      }
+    },
+    {
+      "category": "gpu",
+      "name": "ShaderComputeBench",
+      "vex_ms": 1.483,
+      "c23_ms": 1.112,
+      "rust_ms": 1.14,
+      "java_ms": 3.801,
+      "parity": true,
+      "checksums": {
+        "vex": "250740736",
+        "c23": "250740736",
+        "rust": "250740736",
+        "java": "250740736"
+      }
+    },
+    {
+      "category": "discrete",
+      "name": "DiscreteSaxpyBench",
+      "vex_ms": 0.11,
+      "c23_ms": 0.107,
+      "rust_ms": 0.117,
+      "java_ms": 1.271,
+      "parity": true,
+      "checksums": {
+        "vex": "1147462112",
+        "c23": "1147462112",
+        "rust": "1147462112",
+        "java": "1147462112"
+      }
+    },
+    {
+      "category": "discrete",
+      "name": "DiscreteMandelbrotBench",
+      "vex_ms": 46.843,
+      "c23_ms": 12.947,
+      "rust_ms": 12.928,
+      "java_ms": 17.218,
+      "parity": true,
+      "checksums": {
+        "vex": "15387223",
+        "c23": "15387223",
+        "rust": "15387223",
+        "java": "15387223"
+      }
+    },
+    {
+      "category": "discrete",
+      "name": "DiscreteBlurBench",
+      "vex_ms": 7.773,
+      "c23_ms": 0.595,
+      "rust_ms": 1.58,
+      "java_ms": 1.858,
+      "parity": true,
+      "checksums": {
+        "vex": "559544426",
+        "c23": "559544426",
+        "rust": "559544426",
+        "java": "559544426"
+      }
+    },
+    {
+      "category": "discrete",
+      "name": "DiscreteNBodyBench",
+      "vex_ms": 2.204,
+      "c23_ms": 0.398,
+      "rust_ms": 0.424,
+      "java_ms": 1.182,
+      "parity": true,
+      "checksums": {
+        "vex": "0",
+        "c23": "0",
+        "rust": "0",
+        "java": "0"
+      }
+    },
+    {
+      "category": "discrete",
+      "name": "DiscreteParticleBench",
+      "vex_ms": 0.333,
+      "c23_ms": 0.332,
+      "rust_ms": 0.348,
+      "java_ms": 2.247,
+      "parity": true,
+      "checksums": {
+        "vex": "48086607",
+        "c23": "48086607",
+        "rust": "48086607",
+        "java": "48086607"
+      }
+    },
+    {
+      "category": "parse",
+      "name": "JsonScanBench",
+      "vex_ms": 3.057,
+      "c23_ms": 0.789,
+      "rust_ms": 0.782,
+      "java_ms": 1.141,
+      "parity": true,
+      "checksums": {
+        "vex": "90450240",
+        "c23": "90450240",
+        "rust": "90450240",
+        "java": "90450240"
+      }
+    },
+    {
+      "category": "parse",
+      "name": "CsvParseBench",
+      "vex_ms": 1.653,
+      "c23_ms": 1.88,
+      "rust_ms": 1.671,
+      "java_ms": 0.597,
+      "parity": true,
+      "checksums": {
+        "vex": "19326802240",
+        "c23": "19326802240",
+        "rust": "19326802240",
+        "java": "19326802240"
+      }
+    },
+    {
+      "category": "parse",
+      "name": "Base64Bench",
+      "vex_ms": 1.329,
+      "c23_ms": 0.618,
+      "rust_ms": 0.609,
+      "java_ms": 3.541,
+      "parity": true,
+      "checksums": {
+        "vex": "136622686709",
+        "c23": "136622686709",
+        "rust": "136622686709",
+        "java": "136622686709"
+      }
+    },
+    {
+      "category": "parse",
+      "name": "HexEncodeBench",
+      "vex_ms": 1.764,
+      "c23_ms": 0.859,
+      "rust_ms": 0.84,
+      "java_ms": 2.481,
+      "parity": true,
+      "checksums": {
+        "vex": "95230701188",
+        "c23": "95230701188",
+        "rust": "95230701188",
+        "java": "95230701188"
+      }
+    },
+    {
+      "category": "parse",
+      "name": "RleCompressBench",
+      "vex_ms": 1.896,
+      "c23_ms": 1.221,
+      "rust_ms": 1.016,
+      "java_ms": 2.872,
+      "parity": true,
+      "checksums": {
+        "vex": "307825615664",
+        "c23": "307825615664",
+        "rust": "307825615664",
+        "java": "307825615664"
+      }
+    },
+    {
+      "category": "parse",
+      "name": "Lz77Bench",
+      "vex_ms": 1.745,
+      "c23_ms": 0.317,
+      "rust_ms": 0.424,
+      "java_ms": 0.96,
+      "parity": true,
+      "checksums": {
+        "vex": "62459510042",
+        "c23": "62459510042",
+        "rust": "62459510042",
+        "java": "62459510042"
+      }
+    },
+    {
+      "category": "parse",
+      "name": "IntToStrBench",
+      "vex_ms": 21.918,
+      "c23_ms": 15.428,
+      "rust_ms": 14.283,
+      "java_ms": 17.863,
+      "parity": true,
+      "checksums": {
+        "vex": "2602047717",
+        "c23": "2602047717",
+        "rust": "2602047717",
+        "java": "2602047717"
+      }
+    },
+    {
+      "category": "parse",
+      "name": "StrToIntBench",
+      "vex_ms": 7.789,
+      "c23_ms": 2.066,
+      "rust_ms": 2.08,
+      "java_ms": 5.857,
+      "parity": true,
+      "checksums": {
+        "vex": "4999999899551200",
+        "c23": "4999999899551200",
+        "rust": "4999999899551200",
+        "java": "4999999899551200"
+      }
+    },
+    {
+      "category": "parse",
+      "name": "RegexMatchBench",
+      "vex_ms": 4.496,
+      "c23_ms": 1.033,
+      "rust_ms": 1.042,
+      "java_ms": 1.396,
+      "parity": true,
+      "checksums": {
+        "vex": "996691184",
+        "c23": "996691184",
+        "rust": "996691184",
+        "java": "996691184"
+      }
+    },
+    {
+      "category": "sort",
+      "name": "QuickSortBench",
+      "vex_ms": 81.128,
+      "c23_ms": 66.686,
+      "rust_ms": 67.633,
+      "java_ms": 76.612,
+      "parity": true,
+      "checksums": {
+        "vex": "8608313057294425438",
+        "c23": "8608313057294425438",
+        "rust": "8608313057294425438",
+        "java": "8608313057294425438"
+      }
+    },
+    {
+      "category": "sort",
+      "name": "MergeSortBench",
+      "vex_ms": 115.525,
+      "c23_ms": 50.934,
+      "rust_ms": 73.072,
+      "java_ms": 87.531,
+      "parity": true,
+      "checksums": {
+        "vex": "5595105732530587740",
+        "c23": "5595105732530587740",
+        "rust": "5595105732530587740",
+        "java": "5595105732530587740"
+      }
+    },
+    {
+      "category": "structures",
+      "name": "BinarySearchBench",
+      "vex_ms": 82.534,
+      "c23_ms": 64.23,
+      "rust_ms": 68.982,
+      "java_ms": 138.286,
+      "parity": true,
+      "checksums": {
+        "vex": "307852415051",
+        "c23": "307852415051",
+        "rust": "307852415051",
+        "java": "307852415051"
+      }
+    },
+    {
+      "category": "structures",
+      "name": "MinHeapBench",
+      "vex_ms": 53.317,
+      "c23_ms": 28.382,
+      "rust_ms": 44.472,
+      "java_ms": 51.281,
+      "parity": true,
+      "checksums": {
+        "vex": "2077061463069358191",
+        "c23": "2077061463069358191",
+        "rust": "2077061463069358191",
+        "java": "2077061463069358191"
+      }
+    },
+    {
+      "category": "graph",
+      "name": "BfsBench",
+      "vex_ms": 3.455,
+      "c23_ms": 1.265,
+      "rust_ms": 1.258,
+      "java_ms": 1.483,
+      "parity": true,
+      "checksums": {
+        "vex": "58434032606",
+        "c23": "58434032606",
+        "rust": "58434032606",
+        "java": "58434032606"
+      }
+    },
+    {
+      "category": "graph",
+      "name": "DijkstraBench",
+      "vex_ms": 21.245,
+      "c23_ms": 12.524,
+      "rust_ms": 16.781,
+      "java_ms": 23.08,
+      "parity": true,
+      "checksums": {
+        "vex": "617550216653",
+        "c23": "617550216653",
+        "rust": "617550216653",
+        "java": "617550216653"
+      }
+    },
+    {
+      "category": "structures",
+      "name": "UnionFindBench",
+      "vex_ms": 7.894,
+      "c23_ms": 6.219,
+      "rust_ms": 5.864,
+      "java_ms": 7.058,
+      "parity": true,
+      "checksums": {
+        "vex": "235981341224",
+        "c23": "235981341224",
+        "rust": "235981341224",
+        "java": "235981341224"
+      }
+    },
+    {
+      "category": "structures",
+      "name": "TrieLookupBench",
+      "vex_ms": 11.212,
+      "c23_ms": 4.6,
+      "rust_ms": 4.88,
+      "java_ms": 7.566,
+      "parity": true,
+      "checksums": {
+        "vex": "499683763667",
+        "c23": "499683763667",
+        "rust": "499683763667",
+        "java": "499683763667"
+      }
+    },
+    {
+      "category": "structures",
+      "name": "BloomFilterBench",
+      "vex_ms": 2.662,
+      "c23_ms": 1.412,
+      "rust_ms": 1.388,
+      "java_ms": 2.96,
+      "parity": true,
+      "checksums": {
+        "vex": "8232792106288655062",
+        "c23": "8232792106288655062",
+        "rust": "8232792106288655062",
+        "java": "8232792106288655062"
+      }
+    },
+    {
+      "category": "structures",
+      "name": "LruCacheBench",
+      "vex_ms": 6.336,
+      "c23_ms": 2.576,
+      "rust_ms": 2.567,
+      "java_ms": 3.618,
+      "parity": true,
+      "checksums": {
+        "vex": "664304866238",
+        "c23": "664304866238",
+        "rust": "664304866238",
+        "java": "664304866238"
+      }
+    },
+    {
+      "category": "crypto",
+      "name": "Sha256Bench",
+      "vex_ms": 4.575,
+      "c23_ms": 3.113,
+      "rust_ms": 3.276,
+      "java_ms": 3.417,
+      "parity": true,
+      "checksums": {
+        "vex": "10571867650711706201",
+        "c23": "10571867650711706201",
+        "rust": "10571867650711706201",
+        "java": "10571867650711706201"
+      }
+    },
+    {
+      "category": "crypto",
+      "name": "Crc32Bench",
+      "vex_ms": 2.404,
+      "c23_ms": 2.389,
+      "rust_ms": 2.37,
+      "java_ms": 2.71,
+      "parity": true,
+      "checksums": {
+        "vex": "484244424",
+        "c23": "484244424",
+        "rust": "484244424",
+        "java": "484244424"
+      }
+    },
+    {
+      "category": "crypto",
+      "name": "XxHashBench",
+      "vex_ms": 0.517,
+      "c23_ms": 0.415,
+      "rust_ms": 0.419,
+      "java_ms": 1.306,
+      "parity": true,
+      "checksums": {
+        "vex": "8085722938210618166",
+        "c23": "8085722938210618166",
+        "rust": "8085722938210618166",
+        "java": "8085722938210618166"
+      }
+    },
+    {
+      "category": "crypto",
+      "name": "SipHashBench",
+      "vex_ms": 5.102,
+      "c23_ms": 3.418,
+      "rust_ms": 3.402,
+      "java_ms": 3.3,
+      "parity": true,
+      "checksums": {
+        "vex": "13003085803968318404",
+        "c23": "13003085803968318404",
+        "rust": "13003085803968318404",
+        "java": "13003085803968318404"
+      }
+    },
+    {
+      "category": "crypto",
+      "name": "AesRoundBench",
+      "vex_ms": 21.902,
+      "c23_ms": 4.856,
+      "rust_ms": 4.859,
+      "java_ms": 13.967,
+      "parity": true,
+      "checksums": {
+        "vex": "3037147506230177616",
+        "c23": "3037147506230177616",
+        "rust": "3037147506230177616",
+        "java": "3037147506230177616"
+      }
+    },
+    {
+      "category": "image",
+      "name": "BoxBlurBench",
+      "vex_ms": 0.169,
+      "c23_ms": 0.296,
+      "rust_ms": 0.131,
+      "java_ms": 2.117,
+      "parity": true,
+      "checksums": {
+        "vex": "16689149606",
+        "c23": "16689149606",
+        "rust": "16689149606",
+        "java": "16689149606"
+      }
+    },
+    {
+      "category": "image",
+      "name": "SobelEdgeBench",
+      "vex_ms": 0.268,
+      "c23_ms": 0.396,
+      "rust_ms": 0.373,
+      "java_ms": 2.001,
+      "parity": true,
+      "checksums": {
+        "vex": "21662735930",
+        "c23": "21662735930",
+        "rust": "21662735930",
+        "java": "21662735930"
+      }
+    },
+    {
+      "category": "image",
+      "name": "RgbToGrayBench",
+      "vex_ms": 0.106,
+      "c23_ms": 0.056,
+      "rust_ms": 0.056,
+      "java_ms": 1.104,
+      "parity": true,
+      "checksums": {
+        "vex": "16447882058",
+        "c23": "16447882058",
+        "rust": "16447882058",
+        "java": "16447882058"
+      }
+    },
+    {
+      "category": "image",
+      "name": "BilinearScaleBench",
+      "vex_ms": 3.682,
+      "c23_ms": 1.047,
+      "rust_ms": 0.964,
+      "java_ms": 2.267,
+      "parity": true,
+      "checksums": {
+        "vex": "16319899117",
+        "c23": "16319899117",
+        "rust": "16319899117",
+        "java": "16319899117"
+      }
+    },
+    {
+      "category": "audio",
+      "name": "BiquadFilterBench",
+      "vex_ms": 3.287,
+      "c23_ms": 3.937,
+      "rust_ms": 3.24,
+      "java_ms": 3.27,
+      "parity": true,
+      "checksums": {
+        "vex": "34962934",
+        "c23": "34962934",
+        "rust": "34962934",
+        "java": "34962934"
+      }
+    },
+    {
+      "category": "audio",
+      "name": "FftAudioBench",
+      "vex_ms": 1.486,
+      "c23_ms": 0.565,
+      "rust_ms": 0.601,
+      "java_ms": 2.261,
+      "parity": true,
+      "checksums": {
+        "vex": "2534940",
+        "c23": "2534940",
+        "rust": "2534940",
+        "java": "2534940"
+      }
+    },
+    {
+      "category": "geo",
+      "name": "PointInPolyBench",
+      "vex_ms": 30.652,
+      "c23_ms": 10.538,
+      "rust_ms": 10.346,
+      "java_ms": 22.948,
+      "parity": true,
+      "checksums": {
+        "vex": "379874040668",
+        "c23": "379874040668",
+        "rust": "379874040668",
+        "java": "379874040668"
+      }
+    },
+    {
+      "category": "geo",
+      "name": "BvhIntersectBench",
+      "vex_ms": 65.104,
+      "c23_ms": 21.087,
+      "rust_ms": 19.921,
+      "java_ms": 47.203,
+      "parity": true,
+      "checksums": {
+        "vex": "1017053601749",
+        "c23": "1017053601749",
+        "rust": "1017053601749",
+        "java": "1017053601749"
+      }
+    },
+    {
+      "category": "concurrent",
+      "name": "CasContentionBench",
+      "vex_ms": 10.876,
+      "c23_ms": 10.058,
+      "rust_ms": 10.149,
+      "java_ms": 11.028,
+      "parity": true,
+      "checksums": {
+        "vex": "2500000",
+        "c23": "2500000",
+        "rust": "2500000",
+        "java": "2500000"
+      }
+    },
+    {
+      "category": "concurrent",
+      "name": "SpinLockBench",
+      "vex_ms": 43.935,
+      "c23_ms": 38.042,
+      "rust_ms": 23.194,
+      "java_ms": 38.843,
+      "parity": true,
+      "checksums": {
+        "vex": "200000",
+        "c23": "200000",
+        "rust": "200000",
+        "java": "200000"
+      }
+    },
+    {
+      "category": "concurrent",
+      "name": "SpscQueueBench",
+      "vex_ms": 13.236,
+      "c23_ms": 22.22,
+      "rust_ms": 17.234,
+      "java_ms": 18.346,
+      "parity": true,
+      "checksums": {
+        "vex": "500000500000",
+        "c23": "500000500000",
+        "rust": "500000500000",
+        "java": "500000500000"
+      }
+    },
+    {
+      "category": "concurrent",
+      "name": "MpscQueueBench",
+      "vex_ms": 95.05,
+      "c23_ms": 148.031,
+      "rust_ms": 163.268,
+      "java_ms": 166.614,
+      "parity": true,
+      "checksums": {
+        "vex": "125000500000",
+        "c23": "125000500000",
+        "rust": "125000500000",
+        "java": "125000500000"
+      }
+    },
+    {
+      "category": "concurrent",
+      "name": "FalseSharingBench",
+      "vex_ms": 8.6,
+      "c23_ms": 7.427,
+      "rust_ms": 9.431,
+      "java_ms": 10.155,
+      "parity": true,
+      "checksums": {
+        "vex": "1000000",
+        "c23": "1000000",
+        "rust": "1000000",
+        "java": "1000000"
+      }
+    },
+    {
+      "category": "concurrent",
+      "name": "BarrierSyncBench",
+      "vex_ms": 7.846,
+      "c23_ms": 7.283,
+      "rust_ms": 7.635,
+      "java_ms": 7.822,
+      "parity": true,
+      "checksums": {
+        "vex": "3500000",
+        "c23": "3500000",
+        "rust": "3500000",
+        "java": "3500000"
+      }
+    },
+    {
+      "category": "lang",
+      "name": "VirtualDispatchBench",
+      "vex_ms": 3.201,
+      "c23_ms": 0.954,
+      "rust_ms": 0.973,
+      "java_ms": 2.047,
+      "parity": true,
+      "checksums": {
+        "vex": "16207841402171713341",
+        "c23": "16207841402171713341",
+        "rust": "16207841402171713341",
+        "java": "16207841402171713341"
+      }
+    },
+    {
+      "category": "lang",
+      "name": "ClosureCallBench",
+      "vex_ms": 3.751,
+      "c23_ms": 0.955,
+      "rust_ms": 0.954,
+      "java_ms": 2.168,
+      "parity": true,
+      "checksums": {
+        "vex": "18417807547289295200",
+        "c23": "18417807547289295200",
+        "rust": "18417807547289295200",
+        "java": "18417807547289295200"
+      }
+    },
+    {
+      "category": "lang",
+      "name": "SwitchDenseBench",
+      "vex_ms": 9.682,
+      "c23_ms": 8.469,
+      "rust_ms": 8.736,
+      "java_ms": 10.018,
+      "parity": true,
+      "checksums": {
+        "vex": "17237079162128004984",
+        "c23": "17237079162128004984",
+        "rust": "17237079162128004984",
+        "java": "17237079162128004984"
+      }
+    },
+    {
+      "category": "lang",
+      "name": "SwitchSparseBench",
+      "vex_ms": 9.352,
+      "c23_ms": 11.972,
+      "rust_ms": 11.979,
+      "java_ms": 11.268,
+      "parity": true,
+      "checksums": {
+        "vex": "942680663972202611",
+        "c23": "942680663972202611",
+        "rust": "942680663972202611",
+        "java": "942680663972202611"
+      }
+    },
+    {
+      "category": "lang",
+      "name": "RecursionFibBench",
+      "vex_ms": 1.526,
+      "c23_ms": 0.836,
+      "rust_ms": 0.675,
+      "java_ms": 0.655,
+      "parity": true,
+      "checksums": {
+        "vex": "317811",
+        "c23": "317811",
+        "rust": "317811",
+        "java": "317811"
+      }
+    },
+    {
+      "category": "lang",
+      "name": "ErrorPathBench",
+      "vex_ms": 1.461,
+      "c23_ms": 1.273,
+      "rust_ms": 1.272,
+      "java_ms": 0.874,
+      "parity": true,
+      "checksums": {
+        "vex": "326453478161",
+        "c23": "326453478161",
+        "rust": "326453478161",
+        "java": "326453478161"
+      }
+    },
+    {
+      "category": "lang",
+      "name": "BoundsCheckBench",
+      "vex_ms": 0.163,
+      "c23_ms": 0.046,
+      "rust_ms": 0.093,
+      "java_ms": 0.319,
+      "parity": true,
+      "checksums": {
+        "vex": "3250000500000",
+        "c23": "3250000500000",
+        "rust": "3250000500000",
+        "java": "3250000500000"
+      }
+    },
+    {
+      "category": "filesys",
+      "name": "MultiFileReadBench",
+      "vex_ms": 37.701,
+      "c23_ms": 33.596,
+      "rust_ms": 32.362,
+      "java_ms": 47.988,
+      "parity": true,
+      "checksums": {
+        "vex": "6984393267983732252",
+        "c23": "6984393267983732252",
+        "rust": "6984393267983732252",
+        "java": "6984393267983732252"
+      }
+    },
+    {
+      "category": "string",
+      "name": "GrepScanBench",
+      "vex_ms": 24.322,
+      "c23_ms": 5.353,
+      "rust_ms": 6.089,
+      "java_ms": 6.983,
+      "parity": true,
+      "checksums": {
+        "vex": "192",
+        "c23": "192",
+        "rust": "192",
+        "java": "192"
+      }
+    },
+    {
+      "category": "buffer",
+      "name": "StreamPipelineBench",
+      "vex_ms": 31.986,
+      "c23_ms": 25.524,
+      "rust_ms": 25.284,
+      "java_ms": 29.594,
+      "parity": true,
+      "checksums": {
+        "vex": "1062360686547435520",
+        "c23": "1062360686547435520",
+        "rust": "1062360686547435520",
+        "java": "1062360686547435520"
+      }
+    },
+    {
+      "category": "filesys",
+      "name": "RandomPreadBench",
+      "vex_ms": 11.446,
+      "c23_ms": 7.23,
+      "rust_ms": 7.214,
+      "java_ms": 19.832,
+      "parity": true,
+      "checksums": {
+        "vex": "69503811584",
+        "c23": "69503811584",
+        "rust": "69503811584",
+        "java": "69503811584"
+      }
+    }
+  ]
+}
